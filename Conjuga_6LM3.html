@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¡Conjuga! · Español 6LM1</title>
+<style>
+:root{
+  --bg1:#1e1b4b; --bg2:#4c1d95; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+  --pri:#7c3aed; --pri2:#ec4899; --ok:#16a34a; --okbg:#dcfce7; --ko:#dc2626; --kobg:#fee2e2;
+  --warn:#d97706; --warnbg:#fef3c7; --gold:#f59e0b; --line:#e5e7eb; --soft:#f5f3ff;
+  --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); min-height:100vh;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,#be185d);
+  background-attachment:fixed;
+}
+button{font:inherit;cursor:pointer;border:none}
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 16px;background:rgba(15,10,40,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;
+}
+.brand{font-weight:800;font-size:1.25rem;letter-spacing:.5px;text-align:center}
+.brand small{font-weight:600;opacity:.75;font-size:.8rem;margin-left:4px}
+.tb-btn{background:rgba(255,255,255,.15);color:#fff;padding:9px 14px;border-radius:999px;font-weight:600;transition:.2s}
+.tb-btn:hover{background:rgba(255,255,255,.3)}
+.tb-short{display:none}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.screen{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1,h2,h3{margin:.2em 0 .5em}
+.hero{color:#fff;text-align:center;margin:10px 0 22px}
+.hero h1{font-size:2.2rem;margin:0}
+.hero p{opacity:.85;margin:.4em 0 0}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.menu-card{
+  border-radius:var(--radius);padding:22px 18px;color:#fff;text-align:left;box-shadow:var(--shadow);
+  transition:transform .2s, box-shadow .2s;min-height:130px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.menu-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.menu-card .big{font-size:2.3rem}
+.menu-card b{font-size:1.2rem;display:block}
+.menu-card span{opacity:.9;font-size:.9rem}
+.c1{background:linear-gradient(135deg,#7c3aed,#4f46e5)}
+.c2{background:linear-gradient(135deg,#0ea5e9,#14b8a6)}
+.c3{background:linear-gradient(135deg,#ef4444,#f97316)}
+.c4{background:linear-gradient(135deg,#10b981,#65a30d)}
+.c5{background:linear-gradient(135deg,#f59e0b,#ec4899)}
+.pbar{height:12px;background:rgba(0,0,0,.08);border-radius:999px;overflow:hidden}
+.pbar>div{height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));border-radius:999px;transition:width .5s ease}
+.pbar.light{background:rgba(255,255,255,.25)}
+.overall{color:#fff;margin:0 0 18px}
+.overall .row{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.level-card{
+  background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);text-align:left;color:var(--ink);
+  display:flex;flex-direction:column;gap:8px;transition:transform .2s;position:relative;
+}
+.level-card:not(.locked):hover{transform:translateY(-3px)}
+.level-card.locked{opacity:.6;cursor:not-allowed;filter:grayscale(.6)}
+.level-card .lv{font-size:.8rem;font-weight:700;color:var(--pri);text-transform:uppercase;letter-spacing:.5px}
+.level-card .ttl{font-weight:800;font-size:1.05rem}
+.level-card .ico{font-size:1.8rem}
+.level-card.done{outline:3px solid #22c55e}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:3px 9px}
+.tag.adv{background:#fef3c7;color:#92400e}
+.tag.ok{background:var(--okbg);color:#166534}
+.tag.lock{background:#e5e7eb;color:#374151}
+.section-title{color:#fff;margin:22px 0 10px;font-size:1.15rem}
+.series{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.serie{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--soft);text-align:left;color:var(--ink);transition:.2s;width:100%}
+.serie:not(.locked):hover{background:#ede9fe;transform:translateX(4px)}
+.serie.locked{opacity:.55;cursor:not-allowed}
+.serie .num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#fff;font-weight:800;flex:none}
+.serie.passed .num{background:var(--ok)}
+.serie .info{flex:1}
+.serie .info small{color:var(--muted)}
+.recuerda{background:#eff6ff;border-left:5px solid #3b82f6;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:.95rem;line-height:1.5}
+.recuerda summary{font-weight:700;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;transition:transform .15s, filter .15s;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--pri);box-shadow:none;border:2px solid #ddd6fe}
+.btn.hint{background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 4px 14px rgba(245,158,11,.35)}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.row-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:#fff;margin-bottom:8px}
+.badge{background:rgba(255,255,255,.2);color:#fff;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.9rem}
+.badge.t{background:#fff;color:var(--pri)}
+.qcard{margin-top:12px}
+.qtype{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--pri)}
+.qinstr{color:var(--muted);margin:4px 0 12px}
+.qtext{font-size:1.25rem;line-height:2.1}
+.qtext.long{font-size:1.1rem}
+.qintro{font-weight:700;margin-bottom:4px}
+.fr{font-size:1.25rem;font-weight:600;background:var(--soft);padding:12px 14px;border-radius:12px}
+.gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--pri);text-align:center;color:var(--pri);font-weight:800}
+.inf{color:var(--muted);font-style:italic;font-size:.9em;margin:0 3px}
+input.blank,input.free,textarea.free{
+  font:inherit;font-size:1.05rem;padding:6px 10px;border-radius:10px;border:2px solid #c4b5fd;outline:none;background:#faf5ff;color:var(--ink);
+  transition:border-color .2s, background .2s;
+}
+input.blank{width:11ch;line-height:1.3}
+input.blank.wide{width:17ch}
+input.free,textarea.free{width:100%;margin-top:12px}
+textarea.free{min-height:70px;resize:vertical}
+input.blank:focus,input.free:focus,textarea.free:focus{border-color:var(--pri);background:#fff;box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+.is-ok{border-color:var(--ok)!important;background:var(--okbg)!important}
+.is-half{border-color:var(--warn)!important;background:var(--warnbg)!important}
+.is-ko{border-color:var(--ko)!important;background:var(--kobg)!important;animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+.opt{background:var(--soft);border:2px solid #ddd6fe;border-radius:14px;padding:14px;text-align:left;font-size:1.1rem;font-weight:600;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--pri);transform:translateY(-2px)}
+.opt .l{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--pri);color:#fff;margin-right:8px;font-size:.9rem}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--kobg);border-color:var(--ko);animation:shake .4s}
+.opt:disabled{cursor:default}
+.accents{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.acc{background:#ede9fe;color:var(--pri);border-radius:8px;padding:6px 11px;font-weight:700;font-size:1rem}
+.acc:hover{background:#ddd6fe}
+.hintbox{margin-top:12px;background:var(--warnbg);border-left:5px solid var(--gold);padding:10px 14px;border-radius:10px;animation:fadeIn .3s}
+.fb{margin-top:14px;padding:14px 16px;border-radius:14px;animation:pop .35s ease;line-height:1.5}
+@keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:none;opacity:1}}
+.fb.ok{background:var(--okbg);border-left:6px solid var(--ok)}
+.fb.half{background:var(--warnbg);border-left:6px solid var(--warn)}
+.fb.ko{background:var(--kobg);border-left:6px solid var(--ko)}
+.fb .ttl{font-weight:800;font-size:1.1rem}
+.fb .ex{margin-top:6px}
+.fb .ex i{color:#374151}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.stat{background:var(--soft);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.7rem;color:var(--pri)}
+.stat span{font-size:.85rem;color:var(--muted)}
+.tense-row{display:grid;grid-template-columns:170px 1fr 52px;align-items:center;gap:10px;margin:8px 0;font-size:.92rem}
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.trophy{background:#fff;border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--shadow);transition:.3s}
+.trophy .tic{font-size:3rem;display:block;margin-bottom:6px}
+.trophy.off{opacity:.55;filter:grayscale(1)}
+.trophy.on{background:linear-gradient(160deg,#fffbeb,#fef3c7);outline:3px solid var(--gold)}
+.trophy.on .tic{animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.trophy small{color:var(--muted);display:block;margin-top:4px}
+.result-score{font-size:3.2rem;font-weight:900;text-align:center;background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars{text-align:center;font-size:2rem;letter-spacing:6px}
+.err-item{border-top:1px solid var(--line);padding:12px 0}
+.err-item:first-child{border-top:none}
+.err-item .q{font-weight:600}
+.err-item .you{color:var(--ko)}
+.err-item .good{color:var(--ok);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:var(--soft);border:2px solid #ddd6fe;border-radius:999px;padding:8px 14px;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(10,5,30,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.hidden{display:none}
+.modal .box{background:#fff;border-radius:24px;padding:28px;max-width:420px;width:100%;text-align:center;animation:trophyIn .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes trophyIn{0%{transform:scale(.3) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+.modal .box .tic{font-size:5rem;display:block;animation:spinGlow 1.6s ease}
+@keyframes spinGlow{0%{transform:rotateY(0) scale(.5)}60%{transform:rotateY(360deg) scale(1.2)}100%{transform:rotateY(360deg) scale(1)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.small{font-size:.88rem}
+.boss-hero{background:linear-gradient(135deg,#111827,#7f1d1d);color:#fff}
+.boss-hero table{border-collapse:collapse;margin:10px 0;width:100%;max-width:420px}
+.boss-hero td{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.15)}
+.streak{animation:pop .4s}
+@media (max-width:600px){
+  .tb-long{display:none}.tb-short{display:inline}
+  .hero h1{font-size:1.7rem}
+  .qtext{font-size:1.1rem}
+  .tense-row{grid-template-columns:110px 1fr 44px;font-size:.82rem}
+  .card{padding:16px}
+  .brand{font-size:1.05rem}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="tb-btn" data-act="home" type="button">🏠 <span class="tb-long">Retour au menu principal</span><span class="tb-short">Menu</span></button>
+  <div class="brand">¡Conjuga! <small>6LM1</small></div>
+  <button class="tb-btn" data-act="fullscreen" type="button">⛶ <span class="tb-long">Plein écran</span></button>
+</header>
+<main id="app"></main>
+<div id="modal" class="modal hidden"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+function rnd(n) { return Math.floor(Math.random() * n); }
+function pick(a) { return a[rnd(a.length)]; }
+function shuffle(a) { var b = a.slice(); for (var i = b.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function SP(s) { return s.split(' '); }
+function fmt(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+/* « Sac » : distribue les éléments de manière équilibrée (tous avant de répéter) */
+function makeBag(items) {
+  var q = [];
+  return {
+    next: function (filter) {
+      for (var tries = 0; tries < 3; tries++) {
+        if (!q.length) q = shuffle(items);
+        for (var i = 0; i < q.length; i++) { if (!filter || filter(q[i])) return q.splice(i, 1)[0]; }
+        q = [];
+      }
+      var f = filter ? items.filter(filter) : items;
+      return pick(f.length ? f : items);
+    }
+  };
+}
+
+/* =====================================================================
+   MOTEUR DE CONJUGAISON
+   Personnes : 0 yo · 1 tú · 2 él/ella/usted · 3 nosotros/as · 4 vosotros/as · 5 ellos/ellas/ustedes
+   Impératif : 1 tú · 2 usted · 3 nosotros · 4 vosotros · 5 ustedes
+   ===================================================================== */
+var REGULARES = ['hablar', 'comer', 'vivir', 'trabajar', 'estudiar', 'viajar', 'cantar', 'aprender', 'beber', 'escribir'];
+var IRREGULARES = ['ser', 'estar', 'tener', 'ir', 'venir', 'hacer', 'poder', 'poner', 'decir', 'querer', 'saber', 'dar', 'ver', 'traer', 'pensar', 'volver', 'dormir', 'pedir', 'seguir', 'conducir'];
+var VERBOS = REGULARES.concat(IRREGULARES);
+
+var IRR = {
+  ser: { pres: SP('soy eres es somos sois son'), impf: SP('era eras era éramos erais eran'), indef: SP('fui fuiste fue fuimos fuisteis fueron'), ger: 'siendo', imp: [null, 'sé', 'sea', 'seamos', 'sed', 'sean'] },
+  estar: { pres: SP('estoy estás está estamos estáis están'), indef: SP('estuve estuviste estuvo estuvimos estuvisteis estuvieron'), imp: [null, 'está', 'esté', 'estemos', 'estad', 'estén'] },
+  tener: { pres: SP('tengo tienes tiene tenemos tenéis tienen'), indef: SP('tuve tuviste tuvo tuvimos tuvisteis tuvieron'), fut: 'tendr', imp: [null, 'ten', 'tenga', 'tengamos', 'tened', 'tengan'] },
+  ir: { pres: SP('voy vas va vamos vais van'), impf: SP('iba ibas iba íbamos ibais iban'), indef: SP('fui fuiste fue fuimos fuisteis fueron'), ger: 'yendo', imp: [null, 've', 'vaya', 'vamos', 'id', 'vayan'] },
+  venir: { pres: SP('vengo vienes viene venimos venís vienen'), indef: SP('vine viniste vino vinimos vinisteis vinieron'), ger: 'viniendo', fut: 'vendr', imp: [null, 'ven', 'venga', 'vengamos', 'venid', 'vengan'] },
+  hacer: { pres: SP('hago haces hace hacemos hacéis hacen'), indef: SP('hice hiciste hizo hicimos hicisteis hicieron'), part: 'hecho', fut: 'har', imp: [null, 'haz', 'haga', 'hagamos', 'haced', 'hagan'] },
+  poder: { pres: SP('puedo puedes puede podemos podéis pueden'), indef: SP('pude pudiste pudo pudimos pudisteis pudieron'), ger: 'pudiendo', fut: 'podr' },
+  poner: { pres: SP('pongo pones pone ponemos ponéis ponen'), indef: SP('puse pusiste puso pusimos pusisteis pusieron'), part: 'puesto', fut: 'pondr', imp: [null, 'pon', 'ponga', 'pongamos', 'poned', 'pongan'] },
+  decir: { pres: SP('digo dices dice decimos decís dicen'), indef: SP('dije dijiste dijo dijimos dijisteis dijeron'), ger: 'diciendo', part: 'dicho', fut: 'dir', imp: [null, 'di', 'diga', 'digamos', 'decid', 'digan'] },
+  querer: { pres: SP('quiero quieres quiere queremos queréis quieren'), indef: SP('quise quisiste quiso quisimos quisisteis quisieron'), fut: 'querr' },
+  saber: { pres: SP('sé sabes sabe sabemos sabéis saben'), indef: SP('supe supiste supo supimos supisteis supieron'), fut: 'sabr' },
+  dar: { pres: SP('doy das da damos dais dan'), indef: SP('di diste dio dimos disteis dieron'), imp: [null, 'da', 'dé', 'demos', 'dad', 'den'] },
+  ver: { pres: SP('veo ves ve vemos veis ven'), impf: SP('veía veías veía veíamos veíais veían'), indef: SP('vi viste vio vimos visteis vieron'), part: 'visto', imp: [null, 've', 'vea', 'veamos', 'ved', 'vean'] },
+  traer: { pres: SP('traigo traes trae traemos traéis traen'), indef: SP('traje trajiste trajo trajimos trajisteis trajeron'), ger: 'trayendo', part: 'traído', imp: [null, 'trae', 'traiga', 'traigamos', 'traed', 'traigan'] },
+  pensar: { pres: SP('pienso piensas piensa pensamos pensáis piensan'), imp: [null, 'piensa', 'piense', 'pensemos', 'pensad', 'piensen'] },
+  volver: { pres: SP('vuelvo vuelves vuelve volvemos volvéis vuelven'), part: 'vuelto', imp: [null, 'vuelve', 'vuelva', 'volvamos', 'volved', 'vuelvan'] },
+  dormir: { pres: SP('duermo duermes duerme dormimos dormís duermen'), indef: SP('dormí dormiste durmió dormimos dormisteis durmieron'), ger: 'durmiendo', imp: [null, 'duerme', 'duerma', 'durmamos', 'dormid', 'duerman'] },
+  pedir: { pres: SP('pido pides pide pedimos pedís piden'), indef: SP('pedí pediste pidió pedimos pedisteis pidieron'), ger: 'pidiendo', imp: [null, 'pide', 'pida', 'pidamos', 'pedid', 'pidan'] },
+  seguir: { pres: SP('sigo sigues sigue seguimos seguís siguen'), indef: SP('seguí seguiste siguió seguimos seguisteis siguieron'), ger: 'siguiendo', imp: [null, 'sigue', 'siga', 'sigamos', 'seguid', 'sigan'] },
+  conducir: { pres: SP('conduzco conduces conduce conducimos conducís conducen'), indef: SP('conduje condujiste condujo condujimos condujisteis condujeron'), imp: [null, 'conduce', 'conduzca', 'conduzcamos', 'conducid', 'conduzcan'] },
+  escribir: { part: 'escrito' }
+};
+/* Variantes acceptées en plus de la forme principale */
+var ALTS = { 'ir|imp|3': ['vayamos'] };
+
+var END = {
+  pres: { ar: SP('o as a amos áis an'), er: SP('o es e emos éis en'), ir: SP('o es e imos ís en') },
+  impf: { ar: SP('aba abas aba ábamos abais aban'), er: SP('ía ías ía íamos íais ían'), ir: SP('ía ías ía íamos íais ían') },
+  indef: { ar: SP('é aste ó amos asteis aron'), er: SP('í iste ió imos isteis ieron'), ir: SP('í iste ió imos isteis ieron') },
+  fut: SP('é ás á emos éis án')
+};
+var HABER = SP('he has ha hemos habéis han');
+
+function vtype(inf) { return inf.slice(-2); }
+function vstem(inf) { return inf.slice(0, -2); }
+function regular(inf, t, p) {
+  var s = vstem(inf), ty = vtype(inf);
+  switch (t) {
+    case 'pres': case 'impf': case 'indef': return s + END[t][ty][p];
+    case 'fut': return inf + END.fut[p];
+    case 'ger': return s + (ty === 'ar' ? 'ando' : 'iendo');
+    case 'part': return s + (ty === 'ar' ? 'ado' : 'ido');
+    case 'imp': {
+      var e = ty === 'ar' ? [null, 'a', 'e', 'emos', 'ad', 'en'] : [null, 'e', 'a', 'amos', ty === 'er' ? 'ed' : 'id', 'an'];
+      return s + e[p];
+    }
+  }
+  return '';
+}
+function simple(inf, t, p) {
+  var o = IRR[inf];
+  if (o) {
+    if (t === 'fut' && o.fut) return o.fut + END.fut[p];
+    if (t === 'ger' && o.ger) return o.ger;
+    if (t === 'part' && o.part) return o.part;
+    if (t === 'imp' && o.imp) return o.imp[p];
+    if ((t === 'pres' || t === 'impf' || t === 'indef') && o[t]) return o[t][p];
+  }
+  return regular(inf, t, p);
+}
+function conj(inf, t, p) {
+  switch (t) {
+    case 'pcont': return simple('estar', 'pres', p) + ' ' + simple(inf, 'ger');
+    case 'icont': return simple('estar', 'impf', p) + ' ' + simple(inf, 'ger');
+    case 'dcont': return simple('estar', 'indef', p) + ' ' + simple(inf, 'ger');
+    case 'perf': return HABER[p] + ' ' + simple(inf, 'part');
+    default: return simple(inf, t, p);
+  }
+}
+/* Forme « régularisée » (erreur typique d'élève) */
+function regConj(inf, t, p) {
+  switch (t) {
+    case 'pcont': return simple('estar', 'pres', p) + ' ' + regular(inf, 'ger');
+    case 'icont': return simple('estar', 'impf', p) + ' ' + regular(inf, 'ger');
+    case 'dcont': return simple('estar', 'indef', p) + ' ' + regular(inf, 'ger');
+    case 'perf': return HABER[p] + ' ' + regular(inf, 'part');
+    default: return regular(inf, t, p);
+  }
+}
+function isIrregular(inf, t, p) { return conj(inf, t, p) !== regConj(inf, t, p); }
+var formCache = {};
+function allForms(inf) {
+  if (formCache[inf]) return formCache[inf];
+  var set = {};
+  ['pres', 'impf', 'indef', 'fut', 'pcont', 'icont', 'dcont', 'perf'].forEach(function (t) { for (var p = 0; p < 6; p++) set[conj(inf, t, p)] = 1; });
+  if (IMP_OK(inf)) for (var p = 1; p < 6; p++) set[conj(inf, 'imp', p)] = 1;
+  formCache[inf] = set;
+  return set;
+}
+
+/* =====================================================================
+   DONNÉES PÉDAGOGIQUES
+   ===================================================================== */
+var TN = {
+  pres: 'Presente', pcont: 'Presente continuo', impf: 'Pretérito imperfecto', indef: 'Pretérito indefinido',
+  perf: 'Pretérito perfecto', contr: 'Indefinido vs Imperfecto', icont: 'Pretérito imperfecto continuo',
+  dcont: 'Pretérito indefinido continuo', fut: 'Futuro simple', imp: 'Imperativo afirmativo', mix: 'Mixed Tenses Challenge'
+};
+
+var PRON = [
+  { t: 'yo', p: 0 }, { t: 'tú', p: 1 }, { t: 'él', p: 2 }, { t: 'ella', p: 2 }, { t: 'usted', p: 2 },
+  { t: 'nosotros', p: 3 }, { t: 'nosotras', p: 3 }, { t: 'vosotros', p: 4 }, { t: 'vosotras', p: 4 },
+  { t: 'ellos', p: 5 }, { t: 'ellas', p: 5 }, { t: 'ustedes', p: 5 }
+];
+var PRON_IMP = [
+  { t: 'tú', p: 1 }, { t: 'usted', p: 2 }, { t: 'nosotros', p: 3 }, { t: 'nosotras', p: 3 },
+  { t: 'vosotros', p: 4 }, { t: 'vosotras', p: 4 }, { t: 'ustedes', p: 5 }
+];
+var PRON_WORDS = ['yo', 'tú', 'tu', 'él', 'el', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes'];
+
+/* Verbes exclus de certains temps (formes peu naturelles) */
+var NO_CONT = ['ser', 'estar', 'tener', 'poder', 'querer', 'saber', 'venir'];
+var NO_IMP = ['poder', 'querer', 'saber'];
+function IMP_OK(v) { return NO_IMP.indexOf(v) < 0; }
+function verbOk(v, t) {
+  if (t === 'pcont' || t === 'icont' || t === 'dcont') return NO_CONT.indexOf(v) < 0;
+  if (t === 'imp') return IMP_OK(v);
+  return true;
+}
+
+/* Compléments : texte simple, ou [singulier, pluriel] ; « # » = pas à l'impératif */
+var COMP = {
+  hablar: ['con los vecinos', 'español en clase', 'por teléfono'],
+  comer: ['en un restaurante', 'una paella', 'con la familia'],
+  vivir: ['en Bruselas', 'una gran aventura', 'en un piso pequeño'],
+  trabajar: ['en una tienda', 'mucho', 'en un hospital'],
+  estudiar: ['para el examen', 'en la biblioteca', 'español'],
+  viajar: ['a Sevilla', 'en tren', 'por Europa'],
+  cantar: ['en el coro', 'una canción', 'en la fiesta'],
+  aprender: ['a nadar', 'muchas cosas', 'a tocar la guitarra'],
+  beber: ['agua', 'un zumo de naranja', 'un café'],
+  escribir: ['un correo', 'una carta', 'en el cuaderno'],
+  ser: [['muy amable', 'muy amables'], ['puntual', 'puntuales'], ['muy paciente', 'muy pacientes']],
+  estar: ['en casa', 'en clase a las ocho', '#de vacaciones', 'en el parque'],
+  tener: ['paciencia', 'cuidado en la calle', '#un examen de español', '#hambre'],
+  ir: ['al cine', 'a la playa', 'al instituto en bus'],
+  venir: ['a la fiesta', 'a clase en bici', 'a casa con los amigos'],
+  hacer: ['los deberes', 'deporte', 'la cama'],
+  poder: ['salir con los amigos', 'ayudar a la profesora', 'terminar el trabajo'],
+  poner: ['la mesa', 'la música', 'los libros en la mochila'],
+  decir: ['la verdad', 'hola a los vecinos', 'muchas cosas'],
+  querer: ['un helado', 'viajar a México', 'aprender a cocinar'],
+  saber: ['la respuesta', 'hablar inglés', 'la verdad'],
+  dar: ['un regalo a la abuela', 'un paseo', 'las gracias'],
+  ver: ['una película', 'a los abuelos', 'la televisión'],
+  traer: ['la comida', 'un pastel', 'los libros a clase'],
+  pensar: ['en las vacaciones', 'en el futuro', 'en los amigos'],
+  volver: ['a casa', 'del instituto', 'de las vacaciones'],
+  dormir: ['en el sofá', 'muy bien', 'en casa de los abuelos'],
+  pedir: ['un café', 'ayuda', 'la cuenta'],
+  seguir: ['las instrucciones', 'el camino', 'las reglas'],
+  conducir: ['#un coche nuevo', 'con cuidado', 'hasta Madrid']
+};
+function compFor(v, pl, isImp) {
+  var list = COMP[v].filter(function (c) { return !(isImp && typeof c === 'string' && c.charAt(0) === '#'); });
+  var c = pick(list);
+  if (Array.isArray(c)) return pl ? c[1] : c[0];
+  return c.charAt(0) === '#' ? c.slice(1) : c;
+}
+
+var MARK = {
+  pres: ['Normalmente', 'Todos los días', 'Los lunes', 'A menudo', 'Cada semana', 'Por lo general'],
+  pcont: ['Ahora', 'En este momento', 'Ahora mismo', 'Mira, en este momento'],
+  impf: ['Antes, todos los veranos', 'En aquella época, a menudo', 'Hace años, normalmente', 'Antes, cada domingo', 'En los años noventa, siempre'],
+  indef: ['Ayer', 'Anoche', 'El año pasado', 'La semana pasada', 'El sábado pasado', 'En 2019', 'Hace dos días'],
+  perf: ['Hoy', 'Esta semana', 'Este año', 'Esta mañana', 'Este mes', 'Últimamente'],
+  fut: ['Mañana', 'El año próximo', 'La semana que viene', 'Dentro de dos días', 'Pasado mañana', 'En el futuro'],
+  icont: ['Ayer a las ocho', 'Anoche, a las diez', 'Cuando sonó el teléfono', 'Mientras llovía'],
+  dcont: ['Ayer, durante dos horas', 'El sábado pasado, toda la tarde', 'Anoche, hasta las doce', 'El verano pasado, durante un mes']
+};
+var CONN = {
+  pres: ['Después', 'Luego', 'Por la tarde', 'Por la noche', 'Además'],
+  pcont: ['Al mismo tiempo', 'Mientras tanto', 'Además', 'También'],
+  impf: ['Después', 'Por la tarde', 'Además', 'A menudo', 'Los domingos'],
+  indef: ['Primero', 'Después', 'Luego', 'Más tarde', 'Al final'],
+  perf: ['Después', 'Además', 'También', 'Luego'],
+  fut: ['Primero', 'Después', 'Luego', 'Más tarde', 'Por la noche'],
+  icont: ['Al mismo tiempo', 'Mientras tanto', 'Además', 'También'],
+  dcont: ['Después', 'Luego', 'Además', 'También'],
+  imp: ['Primero', 'Después', 'Además', 'También', 'Por último']
+};
+var STORY_TITLE = {
+  pres: '📖 Un día normal', pcont: '📖 ¿Qué está pasando ahora?', impf: '📖 Recuerdos de otra época',
+  indef: '📖 Un fin de semana especial', perf: '📖 Un día muy completo', fut: '📖 Planes para el verano',
+  icont: '📖 Una noche tranquila', dcont: '📖 Unas vacaciones activas', imp: '📖 Consejos para el examen'
+};
+var VOC = {
+  'tú': ['Pedro', 'Lucía', 'Mamá', 'Carlos', 'Ana'], 'usted': ['Señor García', 'Señora López', 'Doctor Ruiz'],
+  'nosotros': ['Venga', 'Bueno'], 'nosotras': ['Venga', 'Bueno'],
+  'vosotros': ['Chicos', 'Amigos', 'Niños'], 'vosotras': ['Chicas', 'Amigas'],
+  'ustedes': ['Señores', 'Señoras y señores', 'Queridos clientes']
+};
+
+/* Explications (en espagnol simple) + exemples supplémentaires */
+var RULE = {
+  pres: { txt: 'El presente se usa para hábitos, rutinas y hechos generales.', ex: 'Trabajo todos los días.', more: ['Mi hermana vive en Gante.', 'Los sábados comemos con los abuelos.', '¿Hablas inglés?', 'Siempre hago los deberes por la tarde.'] },
+  pcont: { txt: 'El presente continuo se usa para una acción que está ocurriendo ahora.', ex: 'Estoy estudiando en este momento.', more: ['Mis padres están cocinando ahora.', '¿Qué estás haciendo?', 'Ahora mismo estamos viendo una película.'] },
+  impf: { txt: 'El imperfecto describe hábitos o situaciones en el pasado.', ex: 'Cuando era pequeño, jugaba al fútbol.', more: ['Antes vivíamos en el campo.', 'Mi abuela siempre cantaba en la cocina.', 'En aquella época íbamos a la playa cada verano.'] },
+  indef: { txt: 'El indefinido expresa una acción terminada en un momento específico del pasado.', ex: 'Ayer comí pizza.', more: ['El verano pasado fuimos a Málaga.', 'El sábado vi una película.', 'En 2020 tuve un perro.'] },
+  perf: { txt: 'El pretérito perfecto se usa para acciones pasadas conectadas con el presente.', ex: 'Esta semana he estudiado mucho.', more: ['Hoy hemos comido paella.', '¿Has visto la nueva película?', 'Este año he hecho muchos amigos.'] },
+  fut: { txt: 'El futuro expresa acciones que ocurrirán más adelante.', ex: 'Mañana viajaré a Madrid.', more: ['El año próximo estudiaremos en la universidad.', 'Esta noche tendré mucho trabajo.', '¿Vendrás a mi fiesta?'] },
+  imp: { txt: 'El imperativo afirmativo se usa para dar órdenes, consejos o instrucciones positivas.', ex: 'Escucha atentamente.', more: ['Abrid los libros, por favor.', 'Siga recto y gire a la derecha.', 'Haz los deberes antes de cenar.'] },
+  icont: { txt: 'El imperfecto continuo (estaba + gerundio) se usa para una acción en desarrollo en un momento del pasado.', ex: 'Estaba durmiendo cuando sonó el teléfono.', more: ['A las ocho estábamos cenando.', '¿Qué estabas haciendo anoche a las diez?'] },
+  dcont: { txt: 'El indefinido continuo (estuve + gerundio) se usa para una acción en desarrollo durante un periodo cerrado y terminado del pasado.', ex: 'Ayer estuve estudiando tres horas.', more: ['El verano pasado estuvimos viajando un mes por Italia.', 'Anoche estuve hablando por teléfono hasta las doce.'] },
+  contr: { txt: 'Imperfecto = descripción, hábito o acción en curso. Indefinido = acción terminada, puntual, en un momento preciso.', ex: 'Llovía cuando salí de casa.', more: ['Mientras estudiaba, mi hermano llegó.', 'Era tarde y hacía frío, pero fuimos al parque.'] }
+};
+var WHY = {
+  imp_desc: 'Imperfecto: describimos una situación, una persona, el tiempo, la hora o un estado en el pasado.',
+  imp_hab: 'Imperfecto: es un hábito, una acción que se repetía en el pasado.',
+  imp_curso: 'Imperfecto: es una acción en curso (en desarrollo) en ese momento del pasado.',
+  ind_punt: 'Indefinido: es una acción terminada en un momento preciso del pasado.',
+  ind_interr: 'Indefinido: es la acción nueva que interrumpe otra acción.',
+  ind_serie: 'Indefinido: es una serie de acciones terminadas, una después de otra.'
+};
+var RECUERDA = {
+  pres: '<b>-ar</b>: -o, -as, -a, -amos, -áis, -an · <b>-er</b>: -o, -es, -e, -emos, -éis, -en · <b>-ir</b>: -o, -es, -e, -imos, -ís, -en.<br>Irregulares: soy, estoy, voy, doy, sé, tengo, vengo, hago, pongo, digo, traigo, conduzco · e→ie (pienso, quiero) · o→ue (puedo, vuelvo, duermo) · e→i (pido, sigo).',
+  pcont: '<b>estar</b> (estoy, estás, está, estamos, estáis, están) + <b>gerundio</b> (-ando / -iendo).<br>Gerundios irregulares: durmiendo, pidiendo, siguiendo, diciendo, yendo, trayendo.',
+  impf: '<b>-ar</b>: -aba, -abas, -aba, -ábamos, -abais, -aban · <b>-er/-ir</b>: -ía, -ías, -ía, -íamos, -íais, -ían.<br>Solo 3 irregulares: <b>ser</b> (era), <b>ir</b> (iba), <b>ver</b> (veía).',
+  indef: '<b>-ar</b>: -é, -aste, -ó, -amos, -asteis, -aron · <b>-er/-ir</b>: -í, -iste, -ió, -imos, -isteis, -ieron.<br>Raíces irregulares + -e, -iste, -o, -imos, -isteis, -ieron: tuv-, estuv-, hic- (hizo), pus-, vin-, quis-, pud-, sup-, dij-, traj-, conduj- (dij-/traj-/conduj- → -eron).<br>ser / ir: fui, fuiste, fue… · dar: di · ver: vi · dormir → durmió · pedir → pidió · seguir → siguió.',
+  perf: '<b>haber</b> (he, has, ha, hemos, habéis, han) + <b>participio</b> (-ado / -ido).<br>Participios irregulares: hecho, dicho, puesto, visto, vuelto, escrito.',
+  contr: '<b>Imperfecto</b>: descripción, hábito, acción en curso (mientras, siempre, antes, todos los días).<br><b>Indefinido</b>: acción terminada y puntual (ayer, de repente, un día, el año pasado, en 2019).',
+  icont: '<b>estaba, estabas, estaba, estábamos, estabais, estaban</b> + gerundio.<br>Ejemplo: Estaba durmiendo cuando sonó el teléfono.',
+  dcont: '<b>estuve, estuviste, estuvo, estuvimos, estuvisteis, estuvieron</b> + gerundio.<br>Ejemplo: Ayer estuve estudiando tres horas.',
+  fut: 'Infinitivo + <b>-é, -ás, -á, -emos, -éis, -án</b>.<br>Raíces irregulares: tendr-, vendr-, har-, podr-, pondr-, dir-, querr-, sabr-.',
+  imp: '<b>tú</b>: habla, come, vive · <b>usted</b>: hable, coma, viva · <b>nosotros</b>: hablemos, comamos · <b>vosotros</b>: hablad, comed, vivid · <b>ustedes</b>: hablen, coman, vivan.<br>Irregulares (tú): ten, ven, haz, pon, di, ve, sé.',
+  mix: 'Todos los tiempos se mezclan al azar. ¡Mira bien los marcadores temporales y el tiempo indicado!'
+};
+
+/* Contraste indefinido / imperfecto : phrases */
+var CONTR = [
+  { s: 'Cuando yo ___ pequeño, vivía en un pueblo.', v: 'ser', p: 0, t: 'impf', r: 'imp_desc' },
+  { s: 'Ayer yo ___ al cine con mis amigos.', v: 'ir', p: 0, t: 'indef', r: 'ind_punt' },
+  { s: 'Mientras nosotros ___, sonó el teléfono.', v: 'comer', p: 3, t: 'impf', r: 'imp_curso' },
+  { s: 'Mientras nosotros comíamos, mi padre ___ a casa.', v: 'volver', p: 2, t: 'indef', r: 'ind_interr' },
+  { s: 'Todos los veranos, mis abuelos ___ a la costa.', v: 'viajar', p: 5, t: 'impf', r: 'imp_hab' },
+  { s: 'El verano pasado, mis abuelos ___ a Italia.', v: 'viajar', p: 5, t: 'indef', r: 'ind_punt' },
+  { s: '___ mucho frío y la calle estaba vacía.', v: 'hacer', p: 2, t: 'impf', r: 'imp_desc' },
+  { s: 'De repente, Ana ___ la verdad.', v: 'decir', p: 2, t: 'indef', r: 'ind_punt' },
+  { s: 'Yo ___ muy cansado, así que me acosté pronto.', v: 'estar', p: 0, t: 'impf', r: 'imp_desc' },
+  { s: 'En 2015, mi familia ___ a Bélgica.', v: 'venir', p: 2, t: 'indef', r: 'ind_punt' },
+  { s: 'Antes, tú siempre ___ la siesta.', v: 'dormir', p: 1, t: 'impf', r: 'imp_hab' },
+  { s: 'Anoche tú ___ solo cinco horas.', v: 'dormir', p: 1, t: 'indef', r: 'ind_punt' },
+  { s: 'Mi abuela ___ el pelo largo y los ojos verdes.', v: 'tener', p: 2, t: 'impf', r: 'imp_desc' },
+  { s: 'El lunes pasado, nosotros ___ un examen difícil.', v: 'tener', p: 3, t: 'indef', r: 'ind_punt' },
+  { s: 'Cuando llegué a casa, mi hermano ___ la tele.', v: 'ver', p: 2, t: 'impf', r: 'imp_curso' },
+  { s: 'Cuando mi madre entró, yo ___ un mensaje.', v: 'escribir', p: 0, t: 'impf', r: 'imp_curso' },
+  { s: 'Un día, el profesor ___ un pastel a clase.', v: 'traer', p: 2, t: 'indef', r: 'ind_punt' },
+  { s: 'En aquella época, vosotros ___ en la biblioteca todas las tardes.', v: 'estudiar', p: 4, t: 'impf', r: 'imp_hab' },
+  { s: 'Aquel sábado, vosotros ___ tres horas seguidas.', v: 'estudiar', p: 4, t: 'indef', r: 'ind_punt' },
+  { s: 'Ellos ___ los deberes y después salieron a la calle.', v: 'hacer', p: 5, t: 'indef', r: 'ind_serie' },
+  { s: 'Eran las diez de la noche cuando nosotros ___ a casa.', v: 'volver', p: 3, t: 'indef', r: 'ind_interr' },
+  { s: '___ las diez de la noche cuando volvimos a casa.', v: 'ser', p: 5, t: 'impf', r: 'imp_desc' },
+  { s: 'De pequeña, ella ___ siempre lo mismo en el restaurante.', v: 'pedir', p: 2, t: 'impf', r: 'imp_hab' },
+  { s: 'Ayer, en el restaurante, ella ___ una paella.', v: 'pedir', p: 2, t: 'indef', r: 'ind_punt' },
+  { s: 'Ustedes ___ las instrucciones y todo salió bien.', v: 'seguir', p: 5, t: 'indef', r: 'ind_serie' },
+  { s: 'Cuando vivía en Madrid, yo ___ en metro todos los días.', v: 'ir', p: 0, t: 'impf', r: 'imp_hab' },
+  { s: 'El domingo pasado, mi tío ___ hasta Barcelona.', v: 'conducir', p: 2, t: 'indef', r: 'ind_punt' },
+  { s: 'Mientras ellas ___, empezó a llover.', v: 'cantar', p: 5, t: 'impf', r: 'imp_curso' }
+];
+/* Récits courts (contraste) */
+var STORIES = [
+  { title: '📖 Un sábado en el parque', parts: ['Era un sábado por la mañana y ', { v: 'hacer', p: 2, t: 'impf', r: 'imp_desc' }, ' sol. Yo ', { v: 'estar', p: 0, t: 'impf', r: 'imp_desc' }, ' en casa cuando mi amiga Lucía me llamó. Entonces nosotras ', { v: 'ir', p: 3, t: 'indef', r: 'ind_serie' }, ' al parque y allí ', { v: 'ver', p: 3, t: 'indef', r: 'ind_serie' }, ' a unos amigos. Todos ', { v: 'estar', p: 5, t: 'impf', r: 'imp_desc' }, ' muy contentos.'] },
+  { title: '📖 La historia de mi padre', parts: ['Cuando mi padre ', { v: 'ser', p: 2, t: 'impf', r: 'imp_desc' }, ' joven, ', { v: 'vivir', p: 2, t: 'impf', r: 'imp_desc' }, ' en Sevilla. Todos los días ', { v: 'trabajar', p: 2, t: 'impf', r: 'imp_hab' }, ' en una tienda de música. Un día, ', { v: 'decir', p: 2, t: 'indef', r: 'ind_punt' }, ' a su familia: «¡Me voy a Bélgica!». En 1998, ', { v: 'venir', p: 2, t: 'indef', r: 'ind_punt' }, ' a Bruselas y empezó una nueva vida.'] },
+  { title: '📖 Un ruido en la noche', parts: ['Anoche, mientras nosotros ', { v: 'dormir', p: 3, t: 'impf', r: 'imp_curso' }, ', un ruido nos despertó. Fuera ', { v: 'hacer', p: 2, t: 'impf', r: 'imp_desc' }, ' mucho viento y todo estaba oscuro. Mi padre ', { v: 'poner', p: 2, t: 'indef', r: 'ind_serie' }, ' la luz y ', { v: 'ver', p: 2, t: 'indef', r: 'ind_serie' }, ' algo en la cocina. ¡', { v: 'ser', p: 2, t: 'impf', r: 'imp_desc' }, ' el gato!'] },
+  { title: '📖 Un viaje a México', parts: ['El verano pasado, mis primos y yo ', { v: 'viajar', p: 3, t: 'indef', r: 'ind_punt' }, ' a México. ', { v: 'hacer', p: 2, t: 'impf', r: 'imp_desc' }, ' mucho calor y la gente ', { v: 'ser', p: 2, t: 'impf', r: 'imp_desc' }, ' muy amable. Un día, nosotros ', { v: 'comer', p: 3, t: 'indef', r: 'ind_punt' }, ' tacos en un mercado. Mientras ', { v: 'beber', p: 3, t: 'impf', r: 'imp_curso' }, ' un zumo, unos músicos empezaron a cantar.'] },
+  { title: '📖 Un día de examen', parts: ['El lunes pasado, yo ', { v: 'tener', p: 0, t: 'indef', r: 'ind_punt' }, ' un examen de español. Por la mañana ', { v: 'estar', p: 0, t: 'impf', r: 'imp_desc' }, ' un poco nervioso. Primero ', { v: 'estudiar', p: 0, t: 'indef', r: 'ind_serie' }, ' veinte minutos más y después ', { v: 'ir', p: 0, t: 'indef', r: 'ind_serie' }, ' al instituto. Cuando llegué, la profesora ya ', { v: 'estar', p: 2, t: 'impf', r: 'imp_desc' }, ' en clase.'] }
+];
+
+/* Traductions FR → ES : [français, modèle espagnol, formes-clés]
+   (x) = facultatif · [a|b] = variantes acceptées */
+var TRAD = {
+  pres: [
+    ['Je travaille tous les jours.', '(Yo) trabajo todos los días.', ['trabajo']],
+    ['Nous vivons à Bruxelles.', '(Nosotros) vivimos en Bruselas.', ['vivimos']],
+    ['Tu as deux frères.', '(Tú) tienes dos hermanos.', ['tienes']],
+    ['Elle va à l\'école en bus.', '(Ella) va al [colegio|instituto|escuela|la escuela] en [autobús|bus].', ['va']],
+    ['Vous (vosotros) faites les devoirs le soir.', '(Vosotros) hacéis los deberes por la [noche|tarde].', ['hacéis']],
+    ['Je ne sais pas la réponse.', '(Yo) no sé la respuesta.', ['sé']],
+    ['Ils dorment huit heures.', '(Ellos) duermen ocho horas.', ['duermen']],
+    ['Nous voulons voyager en Espagne.', '(Nosotros) queremos viajar a España.', ['queremos']],
+    ['Je conduis la voiture de mon père.', '(Yo) conduzco el [coche|carro] de mi padre.', ['conduzco']],
+    ['Qu\'est-ce que tu dis ?', '¿Qué dices (tú)?', ['dices']]
+  ],
+  pcont: [
+    ['Je suis en train d\'étudier.', '(Yo) estoy estudiando.', ['estoy estudiando']],
+    ['Nous sommes en train de manger.', '(Nosotros) estamos comiendo.', ['estamos comiendo']],
+    ['Elle est en train d\'écrire un message.', '(Ella) está escribiendo un mensaje.', ['está escribiendo']],
+    ['Tu es en train de dormir ?', '¿(Tú) estás durmiendo?', ['estás durmiendo']],
+    ['Ils sont en train de regarder la télé.', '(Ellos) están viendo la [tele|televisión].', ['están viendo']],
+    ['Vous (vosotros) êtes en train de chanter.', '(Vosotros) estáis cantando.', ['estáis cantando']],
+    ['Il est en train de faire ses devoirs.', '(Él) está haciendo [sus|los] deberes.', ['está haciendo']],
+    ['En ce moment, nous parlons espagnol (estar + gérondif).', '[En este momento|Ahora|Ahora mismo] (nosotros) estamos hablando (en) español.', ['estamos hablando']]
+  ],
+  impf: [
+    ['Quand j\'étais petit, je vivais à Liège.', 'Cuando (yo) era [pequeño|pequeña|niño|niña], (yo) vivía en Lieja.', ['era', 'vivía']],
+    ['Avant, nous allions à la plage tous les étés.', 'Antes (nosotros) íbamos a la playa todos los veranos.', ['íbamos']],
+    ['Mon grand-père travaillait dans un hôpital.', 'Mi abuelo trabajaba en un hospital.', ['trabajaba']],
+    ['Il faisait beau.', 'Hacía [buen tiempo|sol|bueno].', ['hacía']],
+    ['Tu avais un chien.', '(Tú) tenías un perro.', ['tenías']],
+    ['Elles étudiaient tous les soirs.', '(Ellas) estudiaban todas las [noches|tardes].', ['estudiaban']],
+    ['Nous voulions voyager.', '(Nosotros) queríamos viajar.', ['queríamos']],
+    ['Vous (vosotros) écriviez des lettres.', '(Vosotros) escribíais cartas.', ['escribíais']]
+  ],
+  indef: [
+    ['Hier nous avons mangé au restaurant.', 'Ayer (nosotros) comimos en el restaurante.', ['comimos']],
+    ['L\'année dernière, je suis allé en Espagne.', 'El año pasado (yo) fui a España.', ['fui']],
+    ['Hier, tu as fait tes devoirs.', 'Ayer (tú) hiciste [tus|los] deberes.', ['hiciste']],
+    ['Elle a eu un accident en 2020.', '(Ella) tuvo un accidente en 2020.', ['tuvo']],
+    ['Ils sont venus à la fête samedi dernier.', '(Ellos) vinieron a la fiesta el sábado pasado.', ['vinieron']],
+    ['Hier soir, j\'ai dormi dix heures.', '[Anoche|Ayer por la noche] (yo) dormí diez horas.', ['dormí']],
+    ['Il a dit la vérité.', '(Él) dijo la verdad.', ['dijo']],
+    ['Le mois dernier, vous (vosotros) avez pu voyager.', 'El mes pasado (vosotros) pudisteis viajar.', ['pudisteis']],
+    ['Hier, elle a demandé l\'addition.', 'Ayer (ella) pidió la cuenta.', ['pidió']]
+  ],
+  perf: [
+    ['Cette semaine, j\'ai beaucoup étudié.', 'Esta semana (yo) he estudiado mucho.', ['he estudiado']],
+    ['Nous n\'avons jamais vu la mer.', '(Nosotros) [nunca hemos visto el mar|no hemos visto nunca el mar].', ['hemos visto']],
+    ['Aujourd\'hui, tu as écrit trois messages.', 'Hoy (tú) has escrito tres mensajes.', ['has escrito']],
+    ['Elle a déjà fait ses devoirs.', '(Ella) ya ha hecho [sus|los] deberes.', ['ha hecho']],
+    ['Ils sont revenus ce matin.', '(Ellos) han vuelto esta mañana.', ['han vuelto']],
+    ['Vous (vosotros) avez mis la table ?', '¿(Vosotros) habéis puesto la mesa?', ['habéis puesto']],
+    ['Cette année, j\'ai voyagé en Italie.', 'Este año (yo) he viajado a Italia.', ['he viajado']],
+    ['Aujourd\'hui, vous (ustedes) avez dit la vérité.', 'Hoy (ustedes) han dicho la verdad.', ['han dicho']]
+  ],
+  fut: [
+    ['Demain je voyagerai à Madrid.', 'Mañana (yo) viajaré a Madrid.', ['viajaré']],
+    ['L\'année prochaine, nous vivrons en Espagne.', '[El año próximo|El año que viene|El próximo año] (nosotros) viviremos en España.', ['viviremos']],
+    ['Tu auras beaucoup de travail.', '(Tú) tendrás mucho trabajo.', ['tendrás']],
+    ['Elle fera ses devoirs ce soir.', '(Ella) hará [sus|los] deberes esta [noche|tarde].', ['hará']],
+    ['Ils viendront samedi.', '(Ellos) vendrán el sábado.', ['vendrán']],
+    ['Je pourrai t\'aider.', '(Yo) [podré ayudarte|te podré ayudar].', ['podré']],
+    ['Vous (vosotros) direz la vérité.', '(Vosotros) diréis la verdad.', ['diréis']],
+    ['Nous saurons la réponse demain.', '(Nosotros) sabremos la respuesta mañana.', ['sabremos']]
+  ],
+  imp: [
+    ['Fais tes devoirs ! (tú)', 'Haz [tus|los] deberes.', ['haz']],
+    ['Viens ici ! (tú)', 'Ven [aquí|acá].', ['ven']],
+    ['Mettez la table ! (vosotros)', 'Poned la mesa.', ['poned']],
+    ['Dites la vérité ! (ustedes)', 'Digan la verdad.', ['digan']],
+    ['Ayez de la patience ! (usted)', 'Tenga paciencia.', ['tenga']],
+    ['Va à la maison ! (tú)', 'Ve a casa.', ['ve']],
+    ['Étudions ensemble ! (nosotros)', 'Estudiemos [juntos|juntas].', ['estudiemos']],
+    ['Dormez bien ! (vosotros)', 'Dormid bien.', ['dormid']],
+    ['Écrivez votre nom ! (usted)', 'Escriba su nombre.', ['escriba']],
+    ['Sois patient ! (tú)', 'Sé paciente.', ['sé']]
+  ],
+  icont: [
+    ['J\'étais en train d\'étudier.', '(Yo) estaba estudiando.', ['estaba estudiando']],
+    ['Nous étions en train de manger.', '(Nosotros) estábamos comiendo.', ['estábamos comiendo']],
+    ['Elle était en train de dormir.', '(Ella) estaba durmiendo.', ['estaba durmiendo']],
+    ['Ils étaient en train de parler.', '(Ellos) estaban hablando.', ['estaban hablando']],
+    ['Tu étais en train d\'écrire ?', '¿(Tú) estabas escribiendo?', ['estabas escribiendo']],
+    ['Vous (vosotros) étiez en train de chanter.', '(Vosotros) estabais cantando.', ['estabais cantando']]
+  ],
+  dcont: [
+    ['J\'ai travaillé toute la journée (estar + gérondif).', '(Yo) estuve trabajando todo el día.', ['estuve trabajando']],
+    ['Hier, nous avons étudié pendant trois heures (estar + gérondif).', 'Ayer (nosotros) estuvimos estudiando (durante) tres horas.', ['estuvimos estudiando']],
+    ['Elle a dormi tout l\'après-midi (estar + gérondif).', '(Ella) estuvo durmiendo toda la tarde.', ['estuvo durmiendo']],
+    ['Ils ont voyagé pendant un mois (estar + gérondif).', '(Ellos) estuvieron viajando (durante) un mes.', ['estuvieron viajando']],
+    ['Tu as parlé pendant deux heures (estar + gérondif).', '(Tú) estuviste hablando (durante) dos horas.', ['estuviste hablando']],
+    ['Vous (vosotros) avez chanté toute la soirée (estar + gérondif).', '(Vosotros) estuvisteis cantando toda la [noche|tarde].', ['estuvisteis cantando']]
+  ],
+  contr: [
+    ['Je dormais quand le téléphone a sonné.', '(Yo) [dormía|estaba durmiendo] cuando [sonó el teléfono|el teléfono sonó].', ['dormía|estaba durmiendo', 'sonó']],
+    ['Il faisait froid et nous sommes restés à la maison.', 'Hacía frío y (nosotros) nos quedamos en casa.', ['hacía', 'quedamos']],
+    ['Quand j\'étais à Madrid, j\'ai vu un concert.', 'Cuando (yo) estaba en Madrid, (yo) vi un concierto.', ['estaba', 'vi']],
+    ['Elle lisait un livre quand son ami est arrivé.', '(Ella) [leía|estaba leyendo] un libro cuando [llegó su amigo|su amigo llegó].', ['leía|estaba leyendo', 'llegó']],
+    ['Ils étaient fatigués, mais ils sont venus.', '(Ellos) estaban cansados, pero (ellos) vinieron.', ['estaban', 'vinieron']],
+    ['Tu avais faim, alors tu as mangé une pizza.', '(Tú) tenías hambre, [así que|entonces|por eso] (tú) comiste una pizza.', ['tenías', 'comiste']]
+  ]
+};
+
+/* =====================================================================
+   GÉNÉRATION DES QUESTIONS
+   ===================================================================== */
+var verbBag = makeBag(VERBOS);
+var pronBag = makeBag(PRON);
+var pronImpBag = makeBag(PRON_IMP);
+var contrBag = makeBag(CONTR);
+var storyBag = makeBag(STORIES);
+var tradBags = {};
+Object.keys(TRAD).forEach(function (k) { tradBags[k] = makeBag(TRAD[k]); });
+
+function pickVerb(t, exclude) {
+  return verbBag.next(function (v) { return verbOk(v, t) && (!exclude || exclude.indexOf(v) < 0); });
+}
+function pickPron(t) { return t === 'imp' ? pronImpBag.next() : pronBag.next(); }
+
+function makeBlank(v, p, t, pronLabel, why) {
+  var b = { verb: v, p: p, tense: t, answer: conj(v, t, p), alts: ALTS[v + '|' + t + '|' + p] || [], pron: pronLabel || '', why: why || '' };
+  return b;
+}
+
+function genQuestion(t, stage) {
+  if (t === 'contr') return genContrast(stage);
+  var types;
+  if (stage === 1) types = ['qcm', 'libre'];
+  else if (stage === 2) types = ['qcm', 'blank', 'libre'];
+  else if (stage === 3) types = ['qcm', 'blank', 'libre', 'trad'];
+  else if (stage === 4) types = ['text', 'text', 'qcm', 'trad'];
+  else types = ['story', 'story', 'story', 'trad', 'trad'];
+  var kind = pick(types);
+  if (kind === 'trad') return genTrad(t);
+  if (kind === 'text') return genText(t, 3, false);
+  if (kind === 'story') return genText(t, 5, true);
+  return genSentence(t, stage, kind);
+}
+
+function genSentence(t, stage, kind) {
+  var v = pickVerb(t), pr = pickPron(t), pl = pr.p >= 3, isImp = t === 'imp';
+  var b = makeBlank(v, pr.p, t, pr.t);
+  var before, after;
+  if (isImp) {
+    before = stage >= 2 ? pick(VOC[pr.t]) + ', ' : '';
+    after = stage >= 2 ? ' ' + compFor(v, pl, true) + '.' : '.';
+  } else {
+    var m = stage >= 3 ? pick(MARK[t]) + ', ' : '';
+    before = m ? m + pr.t + ' ' : cap(pr.t) + ' ';
+    after = stage >= 2 ? ' ' + compFor(v, pl, false) + '.' : '.';
+  }
+  var q = { kind: kind, tense: t, segs: [before, { b: 0 }, after], blanks: [b], person: pr.t };
+  if (kind === 'qcm') buildOptions(q, stage >= 3 && !isImp);
+  return q;
+}
+
+function genText(t, n, story) {
+  var pr = pickPron(t), pl = pr.p >= 3, isImp = t === 'imp';
+  var used = [], segs = [], blanks = [];
+  var conns = CONN[t].slice();
+  if (t === 'pres' || t === 'impf' || t === 'pcont' || t === 'icont' || t === 'dcont' || t === 'perf') conns = shuffle(conns);
+  for (var i = 0; i < n; i++) {
+    var v = pickVerb(t, used); used.push(v);
+    blanks.push(makeBlank(v, pr.p, t, pr.t));
+    var lead;
+    if (isImp) lead = (i === 0 ? pick(VOC[pr.t]) + ', ' + (story ? 'primero, ' : '') : conns[(story ? i : i - 1) % conns.length] + ', ');
+    else lead = i === 0 ? pick(MARK[t]) + ', ' + pr.t + ' ' : conns[(i - 1) % conns.length] + ', ';
+    segs.push((i ? ' ' : '') + lead, { b: i }, ' ' + compFor(v, pl, isImp) + '.');
+  }
+  return { kind: story ? 'story' : 'text', tense: t, segs: segs, blanks: blanks, intro: story ? STORY_TITLE[t] + ' (' + pr.t + ')' : '', person: pr.t };
+}
+
+function splitSentence(s) {
+  var i = s.indexOf('___');
+  return [s.slice(0, i), s.slice(i + 3)];
+}
+function genContrast(stage) {
+  if (stage >= 5 || (stage === 4 && Math.random() < 0.4)) {
+    var st = storyBag.next(), segs = [], blanks = [];
+    st.parts.forEach(function (part) {
+      if (typeof part === 'string') segs.push(part);
+      else { blanks.push(makeBlank(part.v, part.p, part.t, '', part.r)); segs.push({ b: blanks.length - 1 }); }
+    });
+    return { kind: 'story', tense: 'contr', segs: segs, blanks: blanks, intro: st.title };
+  }
+  if (stage === 4) {
+    var a = contrBag.next(), c = contrBag.next(function (x) { return x !== a; }), segs2 = [], bl2 = [];
+    [a, c].forEach(function (it, i) {
+      var sp = splitSentence(it.s);
+      bl2.push(makeBlank(it.v, it.p, it.t, '', it.r));
+      segs2.push((i ? ' ' : '') + sp[0], { b: i }, sp[1]);
+    });
+    return { kind: 'text', tense: 'contr', segs: segs2, blanks: bl2 };
+  }
+  var kinds = stage === 1 ? ['qcm', 'qcm', 'libre'] : stage === 2 ? ['qcm', 'blank', 'libre'] : ['qcm', 'blank', 'libre', 'trad'];
+  var kind = pick(kinds);
+  if (kind === 'trad') return genTrad('contr');
+  var it = contrBag.next(), sp = splitSentence(it.s);
+  var q = { kind: kind, tense: 'contr', segs: [sp[0], { b: 0 }, sp[1]], blanks: [makeBlank(it.v, it.p, it.t, '', it.r)] };
+  if (kind === 'qcm') {
+    var opts = [conj(it.v, 'impf', it.p), conj(it.v, 'indef', it.p)];
+    [conj(it.v, 'pres', it.p), conj(it.v, 'fut', it.p), conj(it.v, 'perf', it.p)].forEach(function (x) { if (opts.indexOf(x) < 0 && opts.length < 4) opts.push(x); });
+    q.options = shuffle(opts);
+    q.correctIdx = q.options.indexOf(q.blanks[0].answer);
+  }
+  return q;
+}
+
+function genTrad(t) {
+  var it = tradBags[t].next();
+  return { kind: 'trad', tense: t, fr: it[0], pattern: it[1], variants: expand(it[1]).map(normSentence), keys: it[2], model: prettyModel(it[1]) };
+}
+
+var FAKE_EXCL = ['ser', 'ir', 'dar', 'ver', 'estar'];
+function buildOptions(q, contextual) {
+  var b = q.blanks[0], v = b.verb, p = b.p, t = b.tense, ans = b.answer;
+  var seen = {}; seen[ans] = 1; var out = [];
+  function add(x) { if (x && !seen[x] && out.length < 3) { seen[x] = 1; out.push(x); } }
+  var fake = regConj(v, t, p);
+  if (fake !== ans && FAKE_EXCL.indexOf(v) < 0 && fake.replace(' ', '').length >= 4 && t !== 'impf') add(fake);
+  if (contextual) {
+    shuffle(['pres', 'impf', 'indef', 'perf', 'fut', 'pcont'].filter(function (x) { return x !== t; })).forEach(function (x) { add(conj(v, x, p)); });
+  } else if (t === 'imp') {
+    add(conj(v, 'pres', p === 2 || p === 5 ? p : p));
+    shuffle([1, 2, 3, 4, 5].filter(function (x) { return x !== p; })).forEach(function (x) { add(conj(v, 'imp', x)); });
+  } else {
+    shuffle([0, 1, 2, 3, 4, 5].filter(function (x) { return x !== p; })).forEach(function (x) { add(conj(v, t, x)); });
+  }
+  ['pres', 'impf', 'indef', 'fut', 'perf'].forEach(function (x) { add(conj(v, x, p)); });
+  q.options = shuffle([ans].concat(out));
+  q.correctIdx = q.options.indexOf(ans);
+}
+
+/* ---------- Indices ---------- */
+var STRIP = {
+  pres: ['amos', 'emos', 'imos', 'áis', 'éis', 'ais', 'eis', 'oy', 'ís', 'as', 'es', 'an', 'en', 'o', 'a', 'e', 'é'],
+  impf: ['ábamos', 'íamos', 'abais', 'íais', 'abas', 'ías', 'aban', 'ían', 'aba', 'ía', 'amos', 'ais', 'as', 'an', 'a'],
+  indef: ['isteis', 'asteis', 'ieron', 'aron', 'eron', 'iste', 'aste', 'imos', 'amos', 'ió', 'ó', 'é', 'í', 'e', 'o', 'i'],
+  fut: ['éis', 'emos', 'án', 'ás', 'é', 'á'],
+  imp: ['amos', 'emos', 'ad', 'ed', 'id', 'an', 'en', 'a', 'e'],
+  ger: ['ando', 'iendo', 'yendo'],
+  part: ['ado', 'ido', 'cho', 'to', 'sto']
+};
+function rootOf(form, list) {
+  for (var i = 0; i < list.length; i++) {
+    var e = list[i];
+    if (form.length > e.length && form.slice(-e.length) === e) return form.slice(0, -e.length);
+  }
+  return form.slice(0, Math.max(1, form.length - 1));
+}
+var TERM_INFO = {
+  pres: { ar: '-o, -as, -a, -amos, -áis, -an', er: '-o, -es, -e, -emos, -éis, -en', ir: '-o, -es, -e, -imos, -ís, -en' },
+  impf: { ar: '-aba, -abas, -aba, -ábamos, -abais, -aban', er: '-ía, -ías, -ía, -íamos, -íais, -ían', ir: '-ía, -ías, -ía, -íamos, -íais, -ían' },
+  indef: { ar: '-é, -aste, -ó, -amos, -asteis, -aron', er: '-í, -iste, -ió, -imos, -isteis, -ieron', ir: '-í, -iste, -ió, -imos, -isteis, -ieron' }
+};
+function hintForBlank(b) {
+  var v = b.verb, t = b.tense, p = b.p, ans = b.answer, irr = isIrregular(v, t, p), ty = vtype(v);
+  if (b.why) {
+    return 'Piensa: ' + WHY[b.why].replace(/^(Imperfecto|Indefinido): /, '') + ' → raíz: <b>' + esc(rootOf(ans.split(' ')[0], STRIP[t] || [])) + '-</b>';
+  }
+  if (t === 'pcont' || t === 'icont' || t === 'dcont') {
+    var parts = ans.split(' ');
+    return 'estar → <b>' + esc(parts[0]) + '</b> + gerundio' + (irr ? ' irregular: <b>' + esc(rootOf(parts[1], STRIP.ger)) + '-</b>' : ' (-ando / -iendo)');
+  }
+  if (t === 'perf') {
+    var pp = ans.split(' ');
+    return 'haber → <b>' + esc(pp[0]) + '</b> + participio' + (irr ? ' irregular: <b>' + esc(pp[1].slice(0, Math.max(2, pp[1].length - 3))) + '-</b>' : ' (-ado / -ido)');
+  }
+  if (t === 'imp') {
+    if (p === 1 && irr) return 'Forma corta irregular (tú): empieza por <b>' + esc(ans.charAt(0)) + '-</b>';
+    if (p === 4) return 'vosotros: infinitivo sin -r + <b>-d</b>';
+    return (irr ? 'Raíz irregular: ' : 'Raíz: ') + '<b>' + esc(rootOf(ans, STRIP.imp)) + '-</b>';
+  }
+  var root = rootOf(ans, STRIP[t]);
+  if (t === 'fut') return irr ? 'Raíz irregular: <b>' + esc(root) + '-</b>' : 'Verbo regular: infinitivo <b>' + esc(v) + '</b> + -é, -ás, -á, -emos, -éis, -án';
+  if (irr) return 'Verbo irregular en este tiempo. Raíz útil: <b>' + esc(root) + '-</b>';
+  return 'Verbo regular: raíz <b>' + esc(vstem(v)) + '-</b> + terminaciones de -' + ty + ' (' + TERM_INFO[t][ty] + ')';
+}
+function hintForQuestion(q) {
+  if (q.kind === 'trad') {
+    return 'Verbo(s) clave: ' + q.keys.map(function (k) { var f = k.split('|')[0]; return '<b>' + esc(f.slice(0, Math.max(2, Math.ceil(f.length * 0.5)))) + '…</b>'; }).join(', ');
+  }
+  if (q.blanks.length === 1) return hintForBlank(q.blanks[0]);
+  return q.blanks.map(function (b, i) { return (i + 1) + '. <i>' + esc(b.verb) + '</i>: ' + hintForBlank(b); }).join('<br>');
+}
+
+/* =====================================================================
+   CORRECTION
+   ===================================================================== */
+function fold(s) { return s.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ'); }
+function normWord(s) {
+  s = String(s || '').toLowerCase().replace(/[.,;:!?¡¿"«»()]/g, ' ').replace(/\s+/g, ' ').trim();
+  var w = s.split(' ');
+  if (w.length > 1 && PRON_WORDS.indexOf(w[0]) >= 0) w.shift();
+  return w.join(' ');
+}
+function normSentence(s) { return String(s || '').toLowerCase().replace(/[.,;:!?¡¿"«»()…\-]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function expand(pat) {
+  var m = pat.match(/\(([^()]*)\)|\[([^\[\]]*)\]/);
+  if (!m) return [pat];
+  var pre = pat.slice(0, m.index), post = pat.slice(m.index + m[0].length);
+  var opts = m[1] !== undefined ? [m[1], ''] : m[2].split('|');
+  var out = [];
+  opts.forEach(function (o) { expand(pre + o + post).forEach(function (x) { out.push(x); }); });
+  return out;
+}
+function prettyModel(pat) { return pat.replace(/\[([^\]]*)\]/g, function (_, x) { return x.split('|').join(' / '); }); }
+function lev(a, b) {
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) { d[i] = [i]; }
+  for (j = 0; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+/* retourne {score:1|0.5|0, note} */
+function gradeBlank(b, input) {
+  var u = normWord(input);
+  if (!u) return { score: 0, note: '' };
+  var good = [b.answer].concat(b.alts);
+  if (good.indexOf(u) >= 0) return { score: 1, note: '' };
+  var fu = fold(u);
+  for (var i = 0; i < good.length; i++) {
+    if (fold(good[i]) === fu) {
+      if (allForms(b.verb)[u]) return { score: 0, note: '«' + u + '» es otra forma del verbo: la tilde cambia el sentido.' };
+      return { score: 0.5, note: '¡Cuidado con la tilde! Se escribe «' + b.answer + '».' };
+    }
+  }
+  return { score: 0, note: '' };
+}
+function hasKey(norm, key) {
+  return key.split('|').some(function (k) { return (' ' + norm + ' ').indexOf(' ' + k + ' ') >= 0; });
+}
+function gradeTrad(q, input) {
+  var u = normSentence(input);
+  if (!u) return { score: 0, note: '' };
+  if (q.variants.indexOf(u) >= 0) return { score: 1, note: '' };
+  var fu = fold(u);
+  var foldedVars = q.variants.map(fold);
+  if (foldedVars.indexOf(fu) >= 0) return { score: 0.5, note: '¡Cuidado con las tildes!' };
+  var best = 0;
+  q.variants.forEach(function (vv) { var s = 1 - lev(u, vv) / Math.max(u.length, vv.length); if (s > best) best = s; });
+  var keysOk = q.keys.every(function (k) { return hasKey(u, k); });
+  var keysFold = q.keys.every(function (k) { return hasKey(fu, fold(k)); });
+  if (keysOk && best >= 0.7) return { score: 1, note: 'Verbo bien conjugado. Formulación modelo: «' + q.model + '»' };
+  if (keysFold && best >= 0.7) return { score: 0.5, note: 'Verbo correcto pero ¡cuidado con las tildes! Modelo: «' + q.model + '»' };
+  return { score: 0, note: '' };
+}
+
+/* =====================================================================
+   NIVEAUX, SAUVEGARDE, TROPHÉES
+   ===================================================================== */
+var LEVELS = [
+  { id: 1, t: 'pres', icon: '☀️' }, { id: 2, t: 'pcont', icon: '🎬' }, { id: 3, t: 'impf', icon: '🕰️' },
+  { id: 4, t: 'indef', icon: '📅' }, { id: 5, t: 'perf', icon: '✅' }, { id: 6, t: 'contr', icon: '⚖️' },
+  { id: 7, t: 'icont', icon: '⭐', bonus: true }, { id: 8, t: 'dcont', icon: '⭐', bonus: true },
+  { id: 9, t: 'fut', icon: '🚀' }, { id: 10, t: 'imp', icon: '📣' }, { id: 11, t: 'mix', icon: '🌀' }
+];
+var UNLOCKS = { 1: [2], 2: [3], 3: [4], 4: [5], 5: [6], 6: [7, 9], 7: [8], 8: [], 9: [10], 10: [11], 11: [] };
+var SERIES = ['Frases simples', 'Frases en contexto', 'Marcadores temporales', 'Mini-textos', 'Relatos cortos'];
+var Q_PER_SERIE = 8;
+var MIX_POOL = ['pres', 'pcont', 'impf', 'indef', 'perf', 'contr', 'fut', 'imp'];
+var REV_POOL = ['pres', 'pcont', 'impf', 'indef', 'perf', 'fut', 'imp'];
+var BOSS_PLAN = [['pres', 8], ['pcont', 6], ['impf', 8], ['indef', 8], ['perf', 6], ['fut', 6], ['imp', 4], ['contr', 4]];
+var PASS = 75;
+
+var TROPHIES = [
+  { id: 'presente', icon: '☀️', title: 'Maestro del Presente', desc: 'Réussir les niveaux 1 et 2', test: function () { return done(1) && done(2); } },
+  { id: 'pasado', icon: '🕰️', title: 'Maestro del Pasado', desc: 'Réussir les niveaux 3 et 4', test: function () { return done(3) && done(4); } },
+  { id: 'perfecto', icon: '✅', title: 'Maestro del Pretérito Perfecto', desc: 'Réussir le niveau 5', test: function () { return done(5); } },
+  { id: 'futuro', icon: '🚀', title: 'Maestro del Futuro', desc: 'Réussir le niveau 9', test: function () { return done(9); } },
+  { id: 'imperativo', icon: '📣', title: 'Maestro del Imperativo', desc: 'Réussir le niveau 10', test: function () { return done(10); } },
+  { id: 'narracion', icon: '📖', title: 'Maestro de la Narración', desc: 'Réussir le niveau 6 (indefinido vs imperfecto)', test: function () { return done(6); } },
+  { id: 'campeon', icon: '👑', title: 'Campeón Final', desc: 'Obtenir au moins 75 % au Boss final', test: function () { return S.stats.bestBoss >= PASS; } }
+];
+
+var STORE_KEY = 'conjuga6lm1.v1';
+function freshState() {
+  return { levels: { 1: { unlocked: true, series: 0, done: false, best: [0, 0, 0, 0, 0] } }, stats: { sessions: 0, answered: 0, correct: 0, points: 0, best: 0, bestBoss: 0, perTense: {} }, trophies: {} };
+}
+function loadState() {
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if (raw) { var o = JSON.parse(raw); if (o && o.levels && o.stats) { o.trophies = o.trophies || {}; o.stats.perTense = o.stats.perTense || {}; return o; } }
+  } catch (e) { /* stockage indisponible */ }
+  return freshState();
+}
+var S = loadState();
+function save() { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+function lvl(id) {
+  if (!S.levels[id]) S.levels[id] = { unlocked: true, series: 0, done: false, best: [0, 0, 0, 0, 0] };
+  S.levels[id].unlocked = true;
+  return S.levels[id];
+}
+function passedSeriesCount(r) {
+  var n = 0;
+  for (var i = 0; i < SERIES.length; i++) {
+    if ((r.best[i] || 0) >= PASS) n++;
+  }
+  return n;
+}
+function done(id) { var r = S.levels[id]; return !!(r && (r.done || passedSeriesCount(r) === SERIES.length)); }
+function unlocked() { return true; }
+
+/* =====================================================================
+   INTERFACE
+   ===================================================================== */
+var app = document.getElementById('app');
+var modal = document.getElementById('modal');
+var Q = null; // session en cours
+var revSel = { tenses: REV_POOL.slice(), n: 10 };
+var lastInput = null;
+var trophyQueue = [];
+var confirmReset = false;
+
+function show(html) {
+  app.innerHTML = '<div class="screen">' + html + '</div>';
+  window.scrollTo(0, 0);
+}
+
+function viewMenu() {
+  Q = null;
+  var mainIds = [1, 2, 3, 4, 5, 6, 9, 10, 11];
+  var nDone = mainIds.filter(done).length;
+  var nTro = Object.keys(S.trophies).length;
+  show(
+    '<div class="hero"><h1>¡Conjuga! 🇪🇸</h1><p>Révise la conjugaison espagnole, niveau par niveau.</p></div>' +
+    '<div class="overall"><div class="row"><span>Parcours principal</span><span>' + nDone + ' / 9</span></div><div class="pbar light"><div style="width:' + Math.round(nDone / 9 * 100) + '%"></div></div></div>' +
+    '<div class="grid">' +
+    '<button class="menu-card c1" data-act="levels"><span class="big">⏳</span><div><b>Conjugaison</b><span>11 niveaux · choix libre des temps et des séries</span></div></button>' +
+    '<button class="menu-card c2" data-act="revision"><span class="big">🎯</span><div><b>Révision générale</b><span>Mode libre : 10, 20, 30 ou 50 questions</span></div></button>' +
+    '<button class="menu-card c3" data-act="boss"><span class="big">👑</span><div><b>Boss final</b><span>50 questions · tous les temps</span></div></button>' +
+    '<button class="menu-card c4" data-act="stats"><span class="big">📊</span><div><b>Statistiques</b><span>Taux de réussite : ' + rate() + ' %</span></div></button>' +
+    '<button class="menu-card c5" data-act="trophies"><span class="big">🏆</span><div><b>Récompenses</b><span>' + nTro + ' / ' + TROPHIES.length + ' trophées</span></div></button>' +
+    '</div>'
+  );
+}
+function rate() { return S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0; }
+
+function levelCard(L) {
+  var r = lvl(L.id), nPassed = passedSeriesCount(r), isDone = r.done || nPassed === SERIES.length;
+  var tags = '';
+  if (L.bonus) tags += '<span class="tag adv">⭐ Nivel avanzado · facultatif</span> ';
+  if (isDone) tags += '<span class="tag ok">✔ Réussi</span>';
+  else tags += '<span class="tag ok">' + nPassed + ' / ' + SERIES.length + ' séries</span>';
+  return '<button class="level-card' + (isDone ? ' done' : '') + '" data-act="level" data-id="' + L.id + '">' +
+    '<span class="ico">' + L.icon + '</span><span class="lv">Niveau ' + L.id + '</span><span class="ttl">' + esc(TN[L.t]) + '</span>' +
+    '<div class="pbar"><div style="width:' + (nPassed / SERIES.length * 100) + '%"></div></div><div>' + tags + '</div></button>';
+}
+function viewLevels() {
+  var main = LEVELS.filter(function (L) { return !L.bonus && L.id <= 6; });
+  var bonus = LEVELS.filter(function (L) { return L.bonus; });
+  var fin = LEVELS.filter(function (L) { return L.id >= 9; });
+  show(
+    '<div class="hero"><h1>⏳ Conjugaison</h1><p>Choisis librement le temps à travailler, puis la série de ton choix (75 % pour valider).</p></div>' +
+    '<h3 class="section-title">Niveaux 1 à 6</h3><div class="grid">' + main.map(levelCard).join('') + '</div>' +
+    '<h3 class="section-title">⭐ Niveaux bonus (dépassement) — pas nécessaires pour terminer le parcours</h3><div class="grid">' + bonus.map(levelCard).join('') + '</div>' +
+    '<h3 class="section-title">Niveaux finaux</h3><div class="grid">' + fin.map(levelCard).join('') + '</div>'
+  );
+}
+function viewLevel(id) {
+  var L = LEVELS[id - 1], r = lvl(id);
+  var html = '<div class="card"><div class="qtype">Niveau ' + id + (L.bonus ? ' · ⭐ Nivel avanzado' : '') + '</div><h2>' + L.icon + ' ' + esc(TN[L.t]) + '</h2>' +
+    '<details class="recuerda" open><summary>📘 Recuerda</summary><div style="margin-top:6px">' + RECUERDA[L.t] + '</div></details>' +
+    '<p class="small muted" style="margin:12px 0 0">Toutes les séries sont accessibles librement (75 % pour valider une série).</p>' +
+    '<div class="series">';
+  SERIES.forEach(function (nm, i) {
+    var s = i + 1, passed = (r.best[i] || 0) >= PASS;
+    html += '<button class="serie' + (passed ? ' passed' : '') + '" data-act="serie" data-id="' + id + '" data-s="' + s + '">' +
+      '<span class="num">' + (passed ? '✔' : s) + '</span><span class="info"><b>Serie ' + s + ' · ' + nm + '</b><br><small>' + Q_PER_SERIE + ' preguntas aleatorias' + (r.best[i] ? ' · meilleur score : ' + r.best[i] + ' %' : '') + '</small></span>' +
+      '<span>' + (passed ? '🔁' : '▶️') + '</span></button>';
+  });
+  html += '</div><div class="row-btns"><button class="btn ghost" data-act="levels">⬅ Niveaux</button></div></div>';
+  show(html);
+}
+
+function viewRevision() {
+  var chips = REV_POOL.map(function (t) { return '<button class="chip' + (revSel.tenses.indexOf(t) >= 0 ? ' on' : '') + '" data-act="revt" data-t="' + t + '">' + esc(TN[t]) + '</button>'; }).join('');
+  var counts = [10, 20, 30, 50].map(function (n) { return '<button class="chip' + (revSel.n === n ? ' on' : '') + '" data-act="revn" data-n="' + n + '">' + n + ' questions</button>'; }).join('');
+  show('<div class="hero"><h1>🎯 Révision générale</h1><p>Mélange libre des temps. Les questions sont tirées au hasard.</p></div>' +
+    '<div class="card"><h3>Temps à mélanger</h3><div class="chips">' + chips + '</div>' +
+    '<h3 style="margin-top:16px">Nombre de questions</h3><div class="chips">' + counts + '</div>' +
+    '<div class="row-btns"><button class="btn" data-act="revstart"' + (revSel.tenses.length ? '' : ' disabled') + '>🚀 Commencer</button></div></div>');
+}
+
+function viewBoss() {
+  var rows = BOSS_PLAN.map(function (x) { return '<tr><td>' + esc(TN[x[0]]) + '</td><td style="text-align:right"><b>' + x[1] + '</b></td></tr>'; }).join('');
+  show('<div class="card boss-hero"><h1>👑 Boss final</h1><p>50 questions générées au hasard. Atteins 75 % pour devenir <b>Campeón Final</b> !</p>' +
+    '<table>' + rows + '<tr><td><b>Total</b></td><td style="text-align:right"><b>50</b></td></tr></table>' +
+    '<p class="small" style="opacity:.8">Meilleur score au Boss : ' + S.stats.bestBoss + ' %</p>' +
+    '<div class="row-btns"><button class="btn" data-act="bossstart">⚔️ Affronter le Boss</button></div></div>');
+}
+
+function viewStats() {
+  var st = S.stats, nDone = LEVELS.filter(function (L) { return done(L.id); }).length;
+  var tenseRows = ['pres', 'pcont', 'impf', 'indef', 'perf', 'contr', 'icont', 'dcont', 'fut', 'imp'].map(function (t) {
+    var d = st.perTense[t] || { a: 0, c: 0 }, pct = d.a ? Math.round(d.c / d.a * 100) : 0;
+    return '<div class="tense-row"><span>' + esc(TN[t]) + '</span><div class="pbar"><div style="width:' + pct + '%"></div></div><b>' + (d.a ? pct + '%' : '–') + '</b></div>';
+  }).join('');
+  var reset = confirmReset ?
+    '<div class="fb ko"><b>Effacer toute la progression ?</b> Cette action est définitive.<div class="row-btns"><button class="btn danger" data-act="resetyes">Oui, tout effacer</button><button class="btn ghost" data-act="resetno">Annuler</button></div></div>' :
+    '<button class="btn ghost" data-act="reset">🗑️ Réinitialiser</button>';
+  show('<div class="hero"><h1>📊 Statistiques</h1><p>Sauvegardées sur cet appareil.</p></div>' +
+    '<div class="card"><div class="stats">' +
+    '<div class="stat"><b>' + st.best + ' %</b><span>Meilleur score</span></div>' +
+    '<div class="stat"><b>' + st.sessions + '</b><span>Exercices réalisés</span></div>' +
+    '<div class="stat"><b>' + st.answered + '</b><span>Questions répondues</span></div>' +
+    '<div class="stat"><b>' + st.correct + '</b><span>Questions réussies</span></div>' +
+    '<div class="stat"><b>' + rate() + ' %</b><span>Taux de réussite global</span></div>' +
+    '<div class="stat"><b>' + nDone + ' / 11</b><span>Niveaux réussis</span></div>' +
+    '<div class="stat"><b>' + Object.keys(S.trophies).length + ' / ' + TROPHIES.length + '</b><span>Trophées obtenus</span></div>' +
+    '<div class="stat"><b>' + st.bestBoss + ' %</b><span>Meilleur score au Boss</span></div>' +
+    '</div><h3 style="margin-top:20px">Réussite par temps</h3>' + tenseRows +
+    '<div class="row-btns">' + reset + '</div></div>');
+}
+
+function viewTrophies() {
+  show('<div class="hero"><h1>🏆 Récompenses</h1><p>' + Object.keys(S.trophies).length + ' / ' + TROPHIES.length + ' trophées débloqués</p></div><div class="trophies">' +
+    TROPHIES.map(function (T) {
+      var on = !!S.trophies[T.id];
+      return '<div class="trophy ' + (on ? 'on' : 'off') + '"><span class="tic">' + (on ? T.icon : '🔒') + '</span><b>🏆 ' + esc(T.title) + '</b><small>' + esc(T.desc) + '</small>' + (on ? '<small>Obtenu le ' + esc(S.trophies[T.id]) + '</small>' : '') + '</div>';
+    }).join('') + '</div>');
+}
+
+/* ---------- Sessions ---------- */
+function qKey(q) { return q.kind + '|' + (q.fr || '') + '|' + q.blanks.map(function (b) { return b.verb + b.p + b.tense; }).join(',') + '|' + (q.segs ? q.segs.filter(function (s) { return typeof s === 'string'; }).join('') : ''); }
+function buildList(specs) {
+  var seen = {}, list = [];
+  specs.forEach(function (sp) {
+    var q, k, tries = 0;
+    do { q = genQuestion(sp[0], sp[1]); if (!q.blanks) q.blanks = []; k = qKey(q); tries++; } while (seen[k] && tries < 8);
+    seen[k] = 1; list.push(q);
+  });
+  return list;
+}
+function startSerie(id, s) {
+  var L = LEVELS[id - 1], specs = [];
+  for (var i = 0; i < Q_PER_SERIE; i++) specs.push([L.t === 'mix' ? pick(MIX_POOL) : L.t, s]);
+  startSession({ mode: 'level', levelId: id, serie: s, title: 'Niveau ' + id + ' · Serie ' + s }, buildList(specs));
+}
+function startRevision() {
+  var specs = [];
+  for (var i = 0; i < revSel.n; i++) specs.push([pick(revSel.tenses), 1 + rnd(5)]);
+  startSession({ mode: 'rev', title: 'Révision générale' }, buildList(specs));
+}
+function startBoss() {
+  var specs = [];
+  BOSS_PLAN.forEach(function (x) { for (var i = 0; i < x[1]; i++) specs.push([x[0], pick([2, 3, 3, 4, 5])]); });
+  startSession({ mode: 'boss', title: '👑 Boss final' }, shuffle(buildList(specs)));
+}
+function startSession(meta, list) {
+  Q = { meta: meta, list: list, i: 0, points: 0, results: [], answered: false, hint: false, streak: 0 };
+  renderQuestion();
+}
+
+var KIND_LABEL = { qcm: '📝 QCM', blank: '✏️ Texte à trous', libre: '🔤 Conjugaison libre', trad: '🌍 Traduction FR → ES', text: '📄 Mini-texte', story: '📚 Court récit' };
+function instr(q) {
+  var tn = TN[q.tense];
+  if (q.tense === 'contr' && q.kind !== 'trad') return q.kind === 'qcm' ? '¿Imperfecto o indefinido? Elige la forma correcta.' : '¿Imperfecto o indefinido? Conjuga los verbos.';
+  switch (q.kind) {
+    case 'qcm': return 'Elige la forma correcta (' + tn + ').';
+    case 'blank': return 'Completa el hueco con el verbo en ' + tn.toLowerCase() + '.';
+    case 'libre': return 'Conjuga el verbo entre paréntesis en ' + tn.toLowerCase() + '.';
+    case 'trad': return 'Traduce al español' + (q.tense === 'contr' ? ' (indefinido / imperfecto).' : ' (' + tn.toLowerCase() + ').');
+    default: return 'Completa el texto con los verbos en ' + (q.tense === 'contr' ? 'indefinido o imperfecto' : tn.toLowerCase()) + '.';
+  }
+}
+function blankInput(b, i) {
+  var wide = b.answer.indexOf(' ') >= 0 || b.tense === 'contr';
+  return '<input class="blank' + (wide ? ' wide' : '') + '" data-b="' + i + '" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="respuesta ' + (i + 1) + '"><span class="inf">(' + esc(b.verb) + ')</span>';
+}
+function segsHtml(q, mode) {
+  return q.segs.map(function (s) {
+    if (typeof s === 'string') return esc(s);
+    var b = q.blanks[s.b];
+    if (mode === 'input') return blankInput(b, s.b);
+    if (mode === 'filled') return '<b style="color:var(--ok)">' + esc(b.answer) + '</b>';
+    return '<span class="gap">?</span><span class="inf">(' + esc(b.verb) + ')</span>';
+  }).join('');
+}
+function accentBar() {
+  return '<div class="accents">' + ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'].map(function (c) { return '<button class="acc" type="button" data-act="acc" data-ch="' + c + '">' + c + '</button>'; }).join('') + '</div>';
+}
+function renderQuestion() {
+  var q = Q.list[Q.i], n = Q.list.length;
+  Q.answered = false; Q.hint = false;
+  var personTag = q.tense === 'imp' && q.person ? ' · persona: <b>' + esc(q.person) + '</b>' : '';
+  var body = '';
+  if (q.kind === 'trad') {
+    body = '<div class="fr">🇫🇷 ' + esc(q.fr) + '</div><textarea class="free" id="tradIn" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Escribe en español…"></textarea>';
+  } else if (q.kind === 'qcm') {
+    body = '<div class="qtext">' + segsHtml(q, 'gap') + '</div><div class="opts">' +
+      q.options.map(function (o, i) { return '<button class="opt" data-act="opt" data-i="' + i + '"><span class="l">' + 'ABCD'.charAt(i) + '</span>' + esc(o) + '</button>'; }).join('') + '</div>';
+  } else if (q.kind === 'libre') {
+    body = '<div class="qtext">' + segsHtml(q, 'gap') + '</div><input class="free" id="libreIn" data-b="0" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Forma conjugada…">';
+  } else {
+    body = (q.intro ? '<div class="qintro">' + esc(q.intro) + '</div>' : '') + '<div class="qtext' + (q.blanks.length > 2 ? ' long' : '') + '">' + segsHtml(q, 'input') + '</div>';
+  }
+  var pct = Math.round(Q.i / n * 100);
+  show('<div class="qhead"><span class="badge">' + esc(Q.meta.title) + '</span><span class="badge">Pregunta ' + (Q.i + 1) + ' / ' + n + '</span><span class="badge">⭐ ' + fmt(Q.points) + ' pts' + (Q.streak >= 3 ? ' · 🔥 ' + Q.streak : '') + '</span></div>' +
+    '<div class="pbar light"><div style="width:' + pct + '%"></div></div>' +
+    '<div class="card qcard"><div class="qtype">' + KIND_LABEL[q.kind] + ' · <span style="color:var(--pri2)">' + esc(TN[q.tense]) + '</span>' + personTag + '</div>' +
+    '<div class="qinstr">' + esc(instr(q)) + '</div>' + body +
+    (q.kind !== 'qcm' ? accentBar() : '') +
+    '<div class="row-btns"><button class="btn hint" data-act="hint">💡 Indice (−0,5)</button>' + (q.kind !== 'qcm' ? '<button class="btn" data-act="check">Comprobar ✔</button>' : '') + '</div>' +
+    '<div id="hintBox"></div><div id="fbBox"></div></div>');
+  var first = app.querySelector('input.blank, #libreIn, #tradIn');
+  if (first && window.matchMedia('(pointer:fine)').matches) first.focus();
+}
+
+function showHint() {
+  if (Q.answered || Q.hint) return;
+  Q.hint = true;
+  var box = document.getElementById('hintBox');
+  box.innerHTML = '<div class="hintbox">💡 ' + hintForQuestion(Q.list[Q.i]) + '</div>';
+  var hb = app.querySelector('[data-act="hint"]'); if (hb) hb.disabled = true;
+}
+
+function explainBlock(t, extraNotes) {
+  var R = RULE[t];
+  var other = pick(R.more);
+  return '<div class="ex">📘 ' + esc(R.txt) + '</div><div class="ex">Ejemplo: <i>' + esc(R.ex) + '</i></div><div class="ex">Otro ejemplo: <i>' + esc(other) + '</i></div>' + (extraNotes || '');
+}
+function irregNote(b) {
+  if (b.why) return '<div class="ex">🔎 ' + esc(WHY[b.why]) + '</div>';
+  if (b.tense !== 'contr' && isIrregular(b.verb, b.tense, b.p)) return '<div class="ex">⚠️ Ojo: <b>' + esc(b.verb) + '</b> es irregular en este tiempo (' + esc(b.answer) + ').</div>';
+  return '';
+}
+
+function answerQuestion(optIndex) {
+  if (Q.answered) return;
+  var q = Q.list[Q.i], raw = 0, details = [], userTxt = [], notes = [];
+  if (q.kind === 'qcm') {
+    var ok = optIndex === q.correctIdx;
+    raw = ok ? 1 : 0;
+    app.querySelectorAll('.opt').forEach(function (el, i) { el.disabled = true; if (i === q.correctIdx) el.classList.add('right'); else if (i === optIndex) el.classList.add('wrong'); });
+    details.push({ ok: ok ? 1 : 0, b: q.blanks[0] });
+    userTxt.push(q.options[optIndex]);
+  } else if (q.kind === 'trad') {
+    var ta = document.getElementById('tradIn'), g = gradeTrad(q, ta.value);
+    raw = g.score; if (g.note) notes.push(g.note);
+    ta.classList.add(g.score === 1 ? 'is-ok' : g.score > 0 ? 'is-half' : 'is-ko'); ta.disabled = true;
+    userTxt.push(ta.value);
+  } else {
+    var inputs = app.querySelectorAll('[data-b]');
+    var sum = 0;
+    inputs.forEach(function (inp) {
+      var b = q.blanks[+inp.getAttribute('data-b')], gr = gradeBlank(b, inp.value);
+      sum += gr.score; if (gr.note) notes.push(gr.note);
+      inp.classList.add(gr.score === 1 ? 'is-ok' : gr.score > 0 ? 'is-half' : 'is-ko'); inp.disabled = true;
+      details.push({ ok: gr.score, b: b }); userTxt.push(inp.value);
+    });
+    raw = sum / q.blanks.length;
+  }
+  var pts = Math.max(0, raw - (Q.hint ? 0.5 : 0));
+  var fullOk = raw === 1;
+  Q.answered = true; Q.points += pts;
+  Q.streak = fullOk ? Q.streak + 1 : 0;
+  Q.results.push({ q: q, raw: raw, pts: pts, user: userTxt, ok: fullOk });
+  // stats
+  S.stats.answered++; if (fullOk) S.stats.correct++; S.stats.points += pts;
+  var pt = S.stats.perTense[q.tense] || (S.stats.perTense[q.tense] = { a: 0, c: 0 });
+  pt.a++; if (fullOk) pt.c++;
+  save();
+
+  var fb = document.getElementById('fbBox'), html;
+  var hintTxt = Q.hint ? ' <span class="small">(indice : −0,5)</span>' : '';
+  if (fullOk) {
+    html = '<div class="fb ok"><div class="ttl">✅ ¡Correcto! +' + fmt(pts) + hintTxt + '</div>' +
+      (q.kind === 'trad' ? (notes.length ? '<div class="ex">' + esc(notes[0]) + '</div>' : '') : '') +
+      (Q.streak >= 3 ? '<div class="ex streak">🔥 ¡' + Q.streak + ' respuestas correctas seguidas!</div>' : '') + '</div>';
+  } else {
+    var cls = raw > 0 ? 'half' : 'ko';
+    var corr;
+    if (q.kind === 'trad') corr = '<div class="ex">Respuesta correcta: <b>' + esc(q.model) + '</b></div>';
+    else if (q.blanks.length === 1) corr = '<div class="ex">Respuesta correcta: <b>' + esc(q.blanks[0].answer) + '</b></div>';
+    else corr = '<div class="ex">Respuestas correctas:</div><ul>' + details.map(function (d, i) { return '<li>' + (d.ok === 1 ? '✅' : d.ok > 0 ? '🟠' : '❌') + ' ' + (i + 1) + '. ' + esc(d.b.verb) + ' → <b>' + esc(d.b.answer) + '</b>' + (d.b.why && d.ok !== 1 ? ' <span class="small">— ' + esc(WHY[d.b.why]) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+    var extra = '';
+    if (q.blanks.length === 1) extra = irregNote(q.blanks[0]);
+    else details.forEach(function (d) { if (d.ok !== 1 && !d.b.why) extra += irregNote(d.b); });
+    html = '<div class="fb ' + cls + '"><div class="ttl">' + (raw > 0 ? '🟠 Casi… +' + fmt(pts) : '❌ Incorrecto.') + hintTxt + '</div>' + corr +
+      notes.map(function (n) { return '<div class="ex">✍️ ' + esc(n) + '</div>'; }).join('') +
+      explainBlock(q.tense, extra) + '</div>';
+  }
+  var last = Q.i === Q.list.length - 1;
+  html += '<div class="row-btns"><button class="btn" data-act="next" id="nextBtn">' + (last ? 'Voir le résultat 🏁' : 'Siguiente ➜') + '</button></div>';
+  fb.innerHTML = html;
+  var ck = app.querySelector('[data-act="check"]'); if (ck) ck.disabled = true;
+  var hb = app.querySelector('[data-act="hint"]'); if (hb) hb.disabled = true;
+  var nb = document.getElementById('nextBtn'); if (nb) nb.focus({ preventScroll: true });
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function nextQuestion() {
+  if (!Q) return;
+  if (Q.i < Q.list.length - 1) { Q.i++; renderQuestion(); } else finishSession();
+}
+
+function today() { var d = new Date(); return d.toLocaleDateString('fr-BE'); }
+function checkTrophies() {
+  TROPHIES.forEach(function (T) {
+    if (!S.trophies[T.id] && T.test()) { S.trophies[T.id] = today(); trophyQueue.push(T); }
+  });
+  save();
+  showNextTrophy();
+}
+function showNextTrophy() {
+  if (!modal.classList.contains('hidden') || !trophyQueue.length) return;
+  var T = trophyQueue.shift();
+  modal.innerHTML = '<div class="box"><span class="tic">🏆</span><div class="qtype">¡Nuevo trofeo!</div><h2>' + T.icon + ' ' + esc(T.title) + '</h2><p class="muted">' + esc(T.desc) + '</p><button class="btn" data-act="closemodal">¡Genial! 🎉</button></div>';
+  modal.classList.remove('hidden');
+  confetti(260);
+}
+
+function finishSession() {
+  var n = Q.list.length, pct = Math.round(Q.points / n * 100), m = Q.meta, passed = pct >= PASS;
+  S.stats.sessions++;
+  if (pct > S.stats.best) S.stats.best = pct;
+  var msg = '', btns = '';
+  if (m.mode === 'level') {
+    var r = lvl(m.levelId);
+    if (pct > (r.best[m.serie - 1] || 0)) r.best[m.serie - 1] = pct;
+    if (passed) {
+      var nPassed = passedSeriesCount(r);
+      r.series = nPassed;
+      if (nPassed === SERIES.length && !r.done) {
+        r.done = true;
+        msg = '🎉 Niveau ' + m.levelId + ' réussi ! Toutes les séries sont validées.';
+      } else {
+        msg = '🎉 Série réussie !';
+      }
+      if (m.serie < SERIES.length) btns += '<button class="btn" data-act="serie" data-id="' + m.levelId + '" data-s="' + (m.serie + 1) + '">Serie ' + (m.serie + 1) + ' ➜</button>';
+      else { var nx = (UNLOCKS[m.levelId] || [])[0]; if (m.levelId === 6) nx = 9; if (nx) btns += '<button class="btn" data-act="level" data-id="' + nx + '">Niveau ' + nx + ' ➜</button>'; }
+    } else {
+      msg = '💪 Il faut au moins 75 % pour valider cette série. Relis les explications et recommence !';
+    }
+    btns += '<button class="btn ghost" data-act="serie" data-id="' + m.levelId + '" data-s="' + m.serie + '">🔁 Recommencer</button><button class="btn ghost" data-act="level" data-id="' + m.levelId + '">⬅ Séries</button>';
+  } else if (m.mode === 'boss') {
+    if (pct > S.stats.bestBoss) S.stats.bestBoss = pct;
+    msg = passed ? '👑 ¡Has vencido al Boss final!' : '⚔️ Le Boss résiste… Il faut 75 % pour le vaincre. Retente ta chance !';
+    btns = '<button class="btn" data-act="bossstart">🔁 Rejouer le Boss</button>';
+  } else {
+    msg = passed ? '🎯 Très bonne révision !' : '📚 Continue à t\'entraîner, tu progresses !';
+    btns = '<button class="btn" data-act="revstart">🔁 Nouvelle série</button><button class="btn ghost" data-act="revision">⚙️ Paramètres</button>';
+  }
+  save();
+  var stars = pct >= 95 ? '⭐⭐⭐' : pct >= 85 ? '⭐⭐' : pct >= PASS ? '⭐' : '☆';
+  var errs = Q.results.filter(function (r) { return !r.ok; });
+  var errHtml = errs.length ? '<h3>🔍 Tes erreurs expliquées</h3>' + errs.map(function (r) {
+    var q = r.q, qtxt, good;
+    if (q.kind === 'trad') { qtxt = '🇫🇷 ' + esc(q.fr); good = esc(q.model); }
+    else { qtxt = (q.intro ? '<i>' + esc(q.intro) + '</i><br>' : '') + segsHtml(q, 'filled'); good = q.blanks.map(function (b) { return esc(b.answer); }).join(' · '); }
+    var why = q.blanks && q.blanks.some(function (b) { return b.why; }) ? q.blanks.filter(function (b) { return b.why; }).map(function (b) { return '<div class="small">🔎 ' + esc(b.answer) + ' — ' + esc(WHY[b.why]) + '</div>'; }).join('') : '';
+    return '<div class="err-item"><div class="small muted">' + esc(TN[q.tense]) + ' · ' + KIND_LABEL[q.kind] + '</div><div class="q">' + qtxt + '</div>' +
+      '<div class="you small">Ta réponse : ' + esc(r.user.join(' · ') || '(vide)') + '</div><div class="good small">Correct : ' + good + '</div>' +
+      '<div class="small">📘 ' + esc(RULE[q.tense].txt) + '</div>' + why + '</div>';
+  }).join('') : '<p class="center">🌟 Aucune erreur, perfecto !</p>';
+  show('<div class="card"><div class="qtype center">' + esc(m.title) + '</div><div class="result-score">' + pct + ' %</div><div class="stars">' + stars + '</div>' +
+    '<p class="center"><b>' + fmt(Q.points) + ' / ' + n + ' points</b></p><div class="pbar"><div style="width:' + pct + '%"></div></div>' +
+    '<p class="center" style="margin-top:14px;font-size:1.1rem">' + msg + '</p><div class="row-btns" style="justify-content:center">' + btns + '</div></div>' +
+    '<div class="card" style="margin-top:16px">' + errHtml + '</div>');
+  Q = null;
+  if (passed) confetti(pct >= 95 ? 220 : 120);
+  checkTrophies();
+}
+
+/* ---------- Confettis ---------- */
+var cvs = document.getElementById('confetti'), ctx = cvs.getContext('2d'), parts = [], animating = false;
+function confetti(count) {
+  cvs.width = window.innerWidth; cvs.height = window.innerHeight;
+  var colors = ['#f43f5e', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#facc15'];
+  for (var i = 0; i < count; i++) {
+    parts.push({ x: cvs.width / 2 + (Math.random() - 0.5) * cvs.width * 0.4, y: cvs.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, s: 5 + Math.random() * 7, c: pick(colors), r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0 });
+  }
+  if (!animating) { animating = true; window.requestAnimationFrame(tick); }
+}
+function tick() {
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  parts = parts.filter(function (p) { return p.y < cvs.height + 20 && p.life < 260; });
+  parts.forEach(function (p) {
+    p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+  });
+  if (parts.length) window.requestAnimationFrame(tick); else { animating = false; ctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------- Plein écran ---------- */
+function toggleFullscreen() {
+  var d = document, el = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+    else if (el.requestFullscreen) el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } catch (e) { /* non supporté */ }
+}
+
+/* ---------- Événements ---------- */
+function insertChar(ch) {
+  var inp = lastInput && document.body.contains(lastInput) && !lastInput.disabled ? lastInput : app.querySelector('input.blank:not(:disabled), #libreIn:not(:disabled), #tradIn:not(:disabled)');
+  if (!inp) return;
+  var s = inp.selectionStart != null ? inp.selectionStart : inp.value.length, e = inp.selectionEnd != null ? inp.selectionEnd : s;
+  inp.value = inp.value.slice(0, s) + ch + inp.value.slice(e);
+  inp.focus(); inp.setSelectionRange(s + ch.length, s + ch.length);
+}
+document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('input.blank, #libreIn, #tradIn')) lastInput = e.target; });
+document.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('.acc')) e.preventDefault(); });
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el || el.disabled) return;
+  var act = el.getAttribute('data-act'), id = +el.getAttribute('data-id');
+  switch (act) {
+    case 'home': confirmReset = false; viewMenu(); break;
+    case 'fullscreen': toggleFullscreen(); break;
+    case 'levels': viewLevels(); break;
+    case 'level': viewLevel(id); break;
+    case 'serie': { var s = +el.getAttribute('data-s'); startSerie(id, s); break; }
+    case 'revision': viewRevision(); break;
+    case 'revt': { var t = el.getAttribute('data-t'), k = revSel.tenses.indexOf(t); if (k >= 0) revSel.tenses.splice(k, 1); else revSel.tenses.push(t); viewRevision(); break; }
+    case 'revn': revSel.n = +el.getAttribute('data-n'); viewRevision(); break;
+    case 'revstart': if (revSel.tenses.length) startRevision(); break;
+    case 'boss': viewBoss(); break;
+    case 'bossstart': startBoss(); break;
+    case 'stats': viewStats(); break;
+    case 'trophies': viewTrophies(); break;
+    case 'opt': answerQuestion(+el.getAttribute('data-i')); break;
+    case 'check': answerQuestion(); break;
+    case 'hint': showHint(); break;
+    case 'next': nextQuestion(); break;
+    case 'acc': insertChar(el.getAttribute('data-ch')); break;
+    case 'closemodal': modal.classList.add('hidden'); modal.innerHTML = ''; showNextTrophy(); break;
+    case 'reset': confirmReset = true; viewStats(); break;
+    case 'resetno': confirmReset = false; viewStats(); break;
+    case 'resetyes': S = freshState(); save(); confirmReset = false; viewStats(); break;
+  }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' || !Q) return;
+  if (!modal.classList.contains('hidden')) return;
+  if (e.target && e.target.id === 'tradIn' && e.shiftKey) return;
+  if (Q.answered) { e.preventDefault(); nextQuestion(); }
+  else if (e.target && e.target.matches && e.target.matches('input.blank, #libreIn, #tradIn')) {
+    e.preventDefault();
+    var inputs = Array.prototype.slice.call(app.querySelectorAll('input.blank'));
+    var idx = inputs.indexOf(e.target);
+    if (idx >= 0 && idx < inputs.length - 1) inputs[idx + 1].focus();
+    else answerQuestion();
+  }
+});
+window.addEventListener('resize', function () { cvs.width = window.innerWidth; cvs.height = window.innerHeight; });
+
+/* Accès de test (aucune variable globale sauf ce point d'entrée) */
+window.__conjuga6lm1 = { conj: conj, genQuestion: genQuestion, gradeBlank: gradeBlank, gradeTrad: gradeTrad, hintForQuestion: hintForQuestion, VERBOS: VERBOS, current: function () { return Q ? Q.list[Q.i] : null; } };
+
+viewMenu();
+})();
+</script>
+</body>
+</html>
